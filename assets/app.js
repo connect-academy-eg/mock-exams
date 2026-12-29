@@ -174,7 +174,7 @@ function showGate(pid, then){
    + '<p class="sub">قبل ما تبدأ الورقة الجديدة، اكتب اسمك ورقم تليفونك عشان نكمّل معاك.</p></div>'
    + '<form onsubmit="return submitGate(event)" novalidate>'
    + '<div class="field"><label for="g-name">الاسم / Name</label><input id="g-name" name="name" autocomplete="name" placeholder="اسمك بالكامل" value="'+(S.reg?esc(S.reg.name):'')+'"></div>'
-   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">رقم مصري من 11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015</div><div class="err" id="g-err" hidden></div></div>'
+   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">رقم مصري من 11 رقم، يبدأ بأحد البادئات:</div><div class="hint" dir="ltr" style="text-align:right">010 · 011 · 012 · 015</div><div class="err" id="g-err" hidden></div></div>'
    + (p ? '<p class="sub">Next paper: <b>'+esc(titleOf(pid))+'</b></p>' : '')
    + '<div class="acts">'+(pid?btn('لاحقًا / Later','closePop()'):'')+btn('متابعة / Continue','','primary')+'</div>'
    + '</form></div>');
