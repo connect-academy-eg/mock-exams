@@ -528,15 +528,16 @@ function accuracy(ids, fn){
 
 /* ---------- fellowship ad on the result screen ---------- */
 const FELLOW_VIDEO = {
-  'mrcp1': 'https://youtu.be/ercqTGoG9aI',
-  'mrcpch': 'https://youtu.be/KW5lRXLs2l8',
-  'mrcog': 'https://youtu.be/r8HxYWfTXqw',
-  'mrcog2': 'https://youtu.be/-8YQzqXyreM',
-  'mrcem': 'https://youtu.be/4sjUyq-AIRU',
-  'frca-primary': 'https://youtu.be/Az1mHVAmQUk',
-  'frca-mcai': 'https://youtu.be/Az1mHVAmQUk'
+  'mrcp1': 'https://youtu.be/ercqTGoG9aI?t=34',
+  'mrcpch': 'https://youtu.be/KW5lRXLs2l8?t=23',
+  'mrcog': 'https://youtu.be/r8HxYWfTXqw?t=14',
+  'mrcog2': 'https://youtu.be/Yzb7pmgdXSE',
+  'mrcem': 'https://youtu.be/4sjUyq-AIRU?t=17',
+  'frca-primary': 'https://youtu.be/HGFkQ-95MxE?t=18',
+  'frca-mcai': 'https://youtu.be/HGFkQ-95MxE?t=18'
 };
 const WHATSAPP_NUMBER = '971522310644';
+const CONNECT_FACEBOOK = 'https://www.facebook.com/Connectacademy1/';
 
 function whatsappURL(pid){
   const b = bankOf(pid);
@@ -563,36 +564,18 @@ function trackClick(which, pid, url){
 function fellowAd(pid){
   const b = bankOf(pid), vid = FELLOW_VIDEO[b.id], wa = whatsappURL(pid);
   const play = '<svg class="fellow-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".18"/><path d="M9.6 7.8v8.4l7.2-4.2-7.2-4.2Z" fill="currentColor"/></svg>';
-  const waIco = '<svg class="fellow-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2.1c-5.4 0-9.8 4.4-9.8 9.8 0 1.9.55 3.7 1.5 5.25L2.1 22l4.95-1.6a9.76 9.76 0 0 0 4.99 1.36h.01c5.4 0 9.8-4.4 9.8-9.8s-4.4-9.86-9.81-9.86Zm5.72 13.86c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.15-2.88-.62-2.26-.94-3.68-3.28-3.79-3.43-.11-.15-.9-1.2-.9-2.28 0-1.08.57-1.61.77-1.83.2-.22.44-.28.58-.28h.42c.14 0 .32-.05.5.38.18.43.62 1.52.67 1.63.05.11.09.24.01.39-.08.15-.15.24-.29.38l-.2.24c-.14.14-.29.3-.13.58.16.28.71 1.17 1.52 1.9 1.04.93 1.43 1.02 1.71 1.16.28.14.44.12.6-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.52.72 1.78.85.26.13.43.2.5.31.07.11.07.64-.17 1.31Z"/></svg>';
   return '<section class="fellow-ad" lang="ar" dir="rtl" aria-label="الزمالة مع Connect Academy">'
-   + '<div class="fellow-copy">'
-   + '<span class="fellow-kicker">Connect Academy · الزمالة</span>'
-   + '<h2>طريقك للنجاح يبدأ من هنا</h2>'
-   + '</div>'
+   + '<p class="fellow-head">كل سؤال غلط هنا فرصة تصلح قبل الامتحان — Connect Academy معاك من أول خطوة.</p>'
    + '<div class="fellow-actions">'
    + (vid ? '<a class="fellow-btn video" href="' + vid + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'video\',\'' + pid + '\',this.href)">'
-        + play + '<span class="fellow-txt"><b>تفاصيل أكتر عن الزمالة</b><small>فيديو قصير عن التخصص</small></span></a>' : '')
+        + play + '<span class="fellow-txt"><b>طريقك للنجاح يبدأ من هنا</b><small>فيديو قصير عن التخصص</small></span></a>' : '')
    + '<a class="fellow-btn wa" href="' + wa + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'whatsapp\',\'' + pid + '\',this.href)">'
-   + waIco + '<span class="fellow-txt"><b>ابدأ الآن</b><small>طريق الزمالة</small></span></a>'
-   + '</div></section>';
+   + '<span class="fellow-txt"><b>ابدأ الآن</b><small>طريق الزمالة</small></span></a>'
+   + '</div>'
+   + '<a class="fellow-follow" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">تابعنا لكل جديد</a>'
+   + '</section>';
 }
 
-const RESULT_ADS = [
-  'النتيجة دي تمرين… التحضير الحقيقي مع كورسات Connect Academy.',
-  'عايز تعدّي من أول مرة؟ كورسات Connect بتحضّرك للامتحان خطوة بخطوة.',
-  'كل سؤال غلط هنا فرصة تتصلح قبل الامتحان — Connect Academy معاك من أول خطوة.'
-];
-const CONNECT_FACEBOOK = 'https://www.facebook.com/Connectacademy1/';
-const FELLOWSHIP_UPDATES_URL = 'https://www.facebook.com/share/1FkgH4Ntyn/';
-function resultPromo(){
-  const copy = RESULT_ADS[Math.floor(Math.random() * RESULT_ADS.length)];
-  return '<section class="result-promo" lang="ar" dir="rtl" aria-label="تابع Connect Academy">'
-    + '<p class="result-promo-copy">' + copy + '</p>'
-    + '<div class="result-promo-actions">'
-    + '<a class="fb-action fb-follow" href="' + FELLOWSHIP_UPDATES_URL + '" target="_blank" rel="noopener noreferrer">تابعنا هنا لكل جديد في الزمالة</a>'
-    + '<a class="fb-action fb-like" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">Like Connect</a>'
-    + '</div></section>';
-}
 
 function summary(pid){
   closePop(); cur = pid;
@@ -612,7 +595,7 @@ function summary(pid){
     + '<div class="acts mt">'+btn('Review all','reviewPaper(\''+pid+'\')','primary')
     + btn('Errors & blanks','reviewPaper(\''+pid+'\',\'miss\')','',v===n)
     + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
-    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + fellowAd(pid) + resultPromo();
+    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + fellowAd(pid);
 
   const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
     + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
