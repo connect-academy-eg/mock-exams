@@ -43,15 +43,29 @@ function postResult(body){
 
 function sendResult(pid){
   if(!S.p[pid] || !META[pid]) return;
+  if(!cardName()){                       /* no name yet: hold the result until the student registers */
+    S.pd = S.pd || [];
+    if(S.pd.indexOf(pid) < 0) S.pd.push(pid);
+    save();
+    return;
+  }
   postResult(resultBody(pid));
 }
 
 function flushResults(){
-  if(!ENDPOINT || !S.pq || !S.pq.length) return;
-  const q = S.pq;
-  S.pq = [];
-  save();
-  q.forEach(postResult);
+  if(!ENDPOINT) return;
+  if(S.pd && S.pd.length && cardName()){
+    const held = S.pd;
+    S.pd = [];
+    save();
+    held.forEach(pid => { if(S.p[pid] && S.p[pid].end && META[pid]) postResult(resultBody(pid)); });
+  }
+  if(S.pq && S.pq.length){
+    const q = S.pq;
+    S.pq = [];
+    save();
+    q.forEach(postResult);
+  }
 }
 
 /* ---------- result card ---------- */
@@ -255,5 +269,17 @@ function downloadCard(pid){
   a.click();
   a.remove();
 }
+
+/* the student registers right after their first paper: send the result held back until then */
+if(typeof window.submitGate === 'function'){
+  const gate = window.submitGate;
+  window.submitGate = function(ev){
+    const r = gate(ev);
+    setTimeout(flushResults, 60);
+    return r;
+  };
+}
+window.addEventListener('online', flushResults);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) flushResults(); });
 
 flushResults();
