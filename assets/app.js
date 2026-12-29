@@ -118,9 +118,9 @@ function home(){
   }
 
   let dir = '<section class="card"><h2>'+esc(b.name)+' directory</h2><p class="sub mb">'+esc(b.tagline)+'</p>'
-    + '<div class="directory title"><span>'+esc(b.unit)+'</span>'+b.groupCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span class="total">Total</span></div>';
+    + '<div class="directory title'+(b.groupCols.length===1?' one-paper':'')+'"><span>'+esc(b.unit)+'</span>'+b.groupCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span class="total">Total</span></div>';
   b.groups.forEach(g=>{
-    dir += '<div class="directory"><b>'+esc(g.label)+'</b>';
+    dir += '<div class="directory'+(g.papers.length===1?' one-paper':'')+'"><b>'+esc(g.label)+'</b>';
     g.papers.forEach(pid=>{
       const d = done(pid), s = S.p[pid];
       dir += btn(d ? '✓ '+score(pid)+'%' : (s ? 'Resume' : 'Start'), 'openPaper(\''+pid+'\')', d?'done':(s?'primary':''), false);
