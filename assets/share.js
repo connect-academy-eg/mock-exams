@@ -36,8 +36,8 @@ function resultBody(pid){
 }
 
 function postResult(body){
-  if(!ENDPOINT) return;
-  fetch(ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+  if(!window.ENDPOINT) return;
+  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
     .catch(() => { S.pq = S.pq || []; if(S.pq.indexOf(body) < 0) S.pq.push(body); save(); });
 }
 
@@ -53,7 +53,7 @@ function sendResult(pid){
 }
 
 function flushResults(){
-  if(!ENDPOINT) return;
+  if(!window.ENDPOINT) return;
   if(S.pd && S.pd.length && cardName()){
     const held = S.pd;
     S.pd = [];
