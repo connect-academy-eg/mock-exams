@@ -139,6 +139,13 @@ select{font:inherit;background:var(--panel);border:1px solid var(--line);border-
 .topicrow:hover{background:var(--soft)}
 .topicrow span{flex:0 0 42%;font-size:.9em}
 .topicrow b{font-variant-numeric:tabular-nums;font-size:.85em;color:var(--mut);flex:0 0 54px;text-align:right}
+/* result promotion */
+.result-promo{background:var(--panel);border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.result-promo-copy{margin:0 0 12px;text-align:center;color:var(--ink);font-weight:700;font-size:1.02em;line-height:1.55}
+.result-promo-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.fb-action{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border-radius:9px;text-align:center;text-decoration:none;font-weight:700;font-size:.88em;line-height:1.35;background:#1877f2;color:#fff;border:1px solid #1877f2}
+.fb-action:hover{background:#166fe5;color:#fff}
+@media(max-width:360px){.result-promo-actions{grid-template-columns:1fr}}
 /* dialog */
 dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px #00000040}
 dialog::backdrop{background:#0b1a1c99;backdrop-filter:blur(2px)}
