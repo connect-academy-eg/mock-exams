@@ -275,6 +275,7 @@ function finish(pid, auto=false){
   s.auto = auto || s.end >= s.start + bankOf(pid).duration*60000;
   S.hist.push({p: pid, at: s.end, score: score(pid), spent: s.end - s.start, n: pm(pid).count});
   save();
+  sendResult(pid);
   loadAll([pid]).then(()=>summary(pid));
 }
 
@@ -390,7 +391,8 @@ function summary(pid){
     + row('Correct', v)+row('Incorrect', answered(pid)-v)+row('Unanswered', n-answered(pid))+row('Flagged', flagged(pid))
     + '<div class="acts mt">'+btn('Review all','reviewPaper(\''+pid+'\')','primary')
     + btn('Errors & blanks','reviewPaper(\''+pid+'\',\'miss\')','',v===n)
-    + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)+'</div></section>';
+    + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
+    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>';
 
   const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
     + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
