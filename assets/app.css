@@ -229,3 +229,23 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
 .reportbtn:hover{border-color:var(--accent);color:var(--ink);background:var(--soft)}
 .rep-ctx{margin-bottom:12px}
 .rep-sent{margin:12px 0 0;color:var(--warn)}
+
+/* fellowship ad on the result screen */
+.fellow-ad{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel) 0%,var(--soft) 100%);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;box-shadow:0 6px 22px #12242b14}
+.fellow-ad::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--gold),var(--accent))}
+.fellow-copy{margin:0 4px 16px}
+.fellow-kicker{display:inline-block;font-size:.68em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.fellow-ad h2{margin:0 0 6px;font-size:1.28em;line-height:1.3}
+.fellow-ad .sub{margin:0;font-size:.88em;color:var(--mut)}
+.fellow-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.fellow-btn{display:flex;align-items:center;gap:11px;min-height:58px;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:700;line-height:1.3;border:1px solid transparent;transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+.fellow-btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px #12242b26;filter:saturate(1.06)}
+.fellow-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fellow-ico{width:26px;height:26px;flex:0 0 26px}
+.fellow-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fellow-txt b{font-size:.95em;font-weight:750}
+.fellow-txt small{font-size:.72em;font-weight:500;opacity:.82}
+.fellow-btn.video{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff}
+.fellow-btn.wa{background:linear-gradient(135deg,#14a34f,#0d7a3d);color:#fff}
+.fellow-actions .fellow-btn:only-child{grid-column:1 / -1}
+@media(max-width:420px){.fellow-actions{grid-template-columns:1fr}.fellow-ad{padding:18px 16px 16px}}
