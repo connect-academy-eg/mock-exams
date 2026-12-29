@@ -146,27 +146,27 @@ function renderCard(pid){
 
     x.fillStyle = gold;
     x.font = '600 25px ' + sans;
-    x.fillText('EXAM SIMULATOR', W / 2, 424);
+    x.fillText('EXAM SIMULATOR', W / 2, 442);
 
     x.fillStyle = 'rgba(244,239,227,.72)';
     x.font = '600 33px ' + sans;
-    x.fillText(bankOf(pid).name, W / 2, 482);
+    x.fillText(bankOf(pid).name, W / 2, 500);
 
     x.fillStyle = cream;
     x.font = '700 54px ' + sans;
     const lines = wrapLines(x, titleOf(pid), 860).slice(0, 2);
-    lines.forEach((ln, i) => x.fillText(ln, W / 2, 558 + i * 64));
+    lines.forEach((ln, i) => x.fillText(ln, W / 2, 576 + i * 64));
 
     x.fillStyle = gold;
     x.font = '700 196px ' + serif;
-    x.fillText(pct + '%', W / 2, 814);
+    x.fillText(pct + '%', W / 2, 832);
 
     x.fillStyle = 'rgba(244,239,227,.82)';
     x.font = '500 34px ' + sans;
-    x.fillText(v + ' of ' + n + ' correct', W / 2, 880);
+    x.fillText(v + ' of ' + n + ' correct', W / 2, 898);
 
     x.strokeStyle = 'rgba(216,181,103,.45)'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(W / 2 - 190, 942); x.lineTo(W / 2 + 190, 942); x.stroke();
+    x.beginPath(); x.moveTo(W / 2 - 190, 960); x.lineTo(W / 2 + 190, 960); x.stroke();
 
     const spent = Math.max(0, (s.end || 0) - (s.start || 0));
     const left = [
@@ -177,10 +177,10 @@ function renderCard(pid){
       const cx = i ? W * 0.68 : W * 0.32;
       x.fillStyle = 'rgba(244,239,227,.6)';
       x.font = '600 22px ' + sans;
-      x.fillText(pair[0], cx, 992);
+      x.fillText(pair[0], cx, 1024);
       x.fillStyle = cream;
       x.font = '700 42px ' + sans;
-      x.fillText(pair[1], cx, 1046);
+      x.fillText(pair[1], cx, 1078);
     });
 
     if(name){
