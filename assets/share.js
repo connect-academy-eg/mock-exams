@@ -138,6 +138,12 @@ function renderCard(pid){
     }
 
     x.textAlign = 'center';
+    x.direction = 'rtl';
+    x.fillStyle = 'rgba(244,239,227,.9)';
+    x.font = '600 29px ' + sans;
+    x.fillText('استعد مع Connect Academy', W / 2, 382);
+    x.direction = 'ltr';
+
     x.fillStyle = gold;
     x.font = '600 25px ' + sans;
     x.fillText('EXAM SIMULATOR', W / 2, 412);
