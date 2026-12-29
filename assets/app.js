@@ -245,6 +245,72 @@ function sendReg(){
     .catch(()=>{ S.reg.pending = true; save(); });
 }
 
+/* ---------- per-question reports ---------- */
+function reportOpen(){
+  const pid = cur, i = pos, q = META[pid] ? META[pid].questions[i] : null;
+  if(!q) return;
+  const span = (q.emq && q.sn > 1) ? (i + 1) + '–' + (i + q.sn) : String(i + 1);
+  const seen = (S.rq || []).some(r => r.pid === pid && r.qno === i + 1);
+  modal('<div class="inner">'
+   + '<h2>بلّغ عن مشكلة في السؤال</h2>'
+   + '<p class="sub">Report a problem with this question</p>'
+   + '<p class="sub rep-ctx">' + esc(titleOf(pid)) + ' · ' + (q.emq && q.sn > 1 ? 'Questions ' : 'Question ') + span + '</p>'
+   + '<form onsubmit="return submitReport(event)">'
+   + '<div class="field"><label for="r-why">المشكلة / What is wrong?</label>'
+   + '<textarea id="r-why" rows="4" dir="auto" placeholder="اكتب المشكلة بالعربي أو الإنجليزي — مثال: الإجابة الصحيحة غلط، السؤال ناقص، الشرح مش واضح"></textarea>'
+   + '<div class="hint">مثال: answer is wrong · question is incomplete · explanation is unclear</div>'
+   + '<div class="err" id="r-err" hidden></div></div>'
+   + '<div class="acts">' + btn('إلغاء / Cancel', 'closePop()') + '<button class="primary" type="submit">إرسال / Send</button></div>'
+   + '</form>'
+   + (seen ? '<p class="sub rep-sent">سبق إنك بلّغت عن السؤال ده — تقدر تبعت تاني لو فيه حاجة تانية.</p>' : '')
+   + '</div>');
+  setTimeout(() => { const t = el('r-why'); if(t) t.focus(); }, 60);
+}
+
+function submitReport(ev){
+  ev.preventDefault();
+  const t = el('r-why'), err = el('r-err');
+  const why = (t.value || '').trim().replace(/\s+/g, ' ');
+  if(why.length < 4){ err.hidden = false; err.textContent = 'اكتب سبب البلاغ (٤ حروف على الأقل) / Please describe the problem'; t.focus(); return false; }
+  const pid = cur, i = pos, q = META[pid].questions[i];
+  const entry = {
+    pid: pid, qno: i + 1, topic: q.t || '', stem: String(q.q || '').slice(0, 300),
+    why: why.slice(0, 1000), at: new Date().toISOString(), sent: false,
+    bank: BANK(S.bank).name, paper: titleOf(pid),
+    name: (S.reg && S.reg.name) || S.cardName || '',
+    phone: (S.reg && S.reg.phone) || '',
+    lang: /[\u0600-\u06FF]/.test(why) ? 'ar' : 'en',
+    page: location.href
+  };
+  S.rq = S.rq || [];
+  S.rq.push(entry);
+  save();
+  closePop();
+  sendReport(entry);
+  modal('<div class="inner"><h2>تم إرسال البلاغ — شكرًا لك</h2><p class="sub">Report sent. Thanks — the team will check this question.</p>'
+   + btn('تمام / Close', 'closePop()', 'primary full') + '</div>');
+  return false;
+}
+
+function sendReport(r){
+  if(!window.ENDPOINT || !r || r.sent) return;
+  const body = new URLSearchParams({
+    type: 'report', name: r.name, phone: r.phone, bank: r.bank, paper: r.paper,
+    pid: r.pid, qno: String(r.qno), topic: r.topic, stem: r.stem,
+    reason: r.why, lang: r.lang, at: r.at, page: r.page
+  });
+  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+    .then(() => { r.sent = true; save(); })
+    .catch(() => {});
+}
+
+function flushReports(){
+  if(!window.ENDPOINT || !S.rq) return;
+  S.rq.filter(r => !r.sent).forEach(sendReport);
+}
+window.addEventListener('online', flushReports);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) flushReports(); });
+
 /* ---------- opening and running a paper ---------- */
 function openPaper(pid, redo=false){
   if(done(pid) && !redo){ loadAll([pid]).then(()=>summary(pid)); return; }
@@ -421,6 +487,7 @@ function exam(){
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
     + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
     + (q.emq ? emqExam(pos) : stem(q, a, false))
+    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
     + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
     + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
     + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
@@ -598,6 +665,7 @@ function drawReview(reset=true){
     + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
     + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
     + (q.emq ? emqReview(i) : stem(q, a, true) + explainHTML(q, ok, a))
+    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
     + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
     + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
     + btn('Next '+arrow(),'move('+(cursor+1)+')','primary',cursor+1===list.length)+'</div></section>'
@@ -687,6 +755,7 @@ function boot(){
     IDX = idx;
     if(!IDX.banks.some(b=>b.id===S.bank)){ S.bank = IDX.banks[0].id; S.bankSelected = false; save(); }
     if(S.reg && !S.reg.sent) sendReg();
+    flushReports();
     return loadAll(Object.keys(S.p)).catch(()=>{});
   }).then(()=>{
     if(!expire()) home();
