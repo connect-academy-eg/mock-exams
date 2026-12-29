@@ -1717,7 +1717,7 @@
    "id": "mrcem",
    "name": "MRCEM Primary",
    "short": "MRCEM",
-   "tagline": "1 mock · 180 SBAs · 180 minutes · mixed across the six basic sciences",
+   "tagline": "10 mocks · 180 SBAs · 180 minutes · mixed across the six basic sciences",
    "duration": 180,
    "unit": "Mock",
    "groupCols": [
@@ -1737,6 +1737,132 @@
       "Microbiology",
       "Evidence Based Medicine"
      ]
+    },
+    {
+     "id": "mrcem-02",
+     "exam": "Mock 02",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-03",
+     "exam": "Mock 03",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-04",
+     "exam": "Mock 04",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-05",
+     "exam": "Mock 05",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-06",
+     "exam": "Mock 06",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-07",
+     "exam": "Mock 07",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-08",
+     "exam": "Mock 08",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-09",
+     "exam": "Mock 09",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    },
+    {
+     "id": "mrcem-10",
+     "exam": "Mock 10",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
     }
    ],
    "groups": [
@@ -1744,6 +1870,60 @@
      "label": "Mock 01",
      "papers": [
       "mrcem-01"
+     ]
+    },
+    {
+     "label": "Mock 02",
+     "papers": [
+      "mrcem-02"
+     ]
+    },
+    {
+     "label": "Mock 03",
+     "papers": [
+      "mrcem-03"
+     ]
+    },
+    {
+     "label": "Mock 04",
+     "papers": [
+      "mrcem-04"
+     ]
+    },
+    {
+     "label": "Mock 05",
+     "papers": [
+      "mrcem-05"
+     ]
+    },
+    {
+     "label": "Mock 06",
+     "papers": [
+      "mrcem-06"
+     ]
+    },
+    {
+     "label": "Mock 07",
+     "papers": [
+      "mrcem-07"
+     ]
+    },
+    {
+     "label": "Mock 08",
+     "papers": [
+      "mrcem-08"
+     ]
+    },
+    {
+     "label": "Mock 09",
+     "papers": [
+      "mrcem-09"
+     ]
+    },
+    {
+     "label": "Mock 10",
+     "papers": [
+      "mrcem-10"
      ]
     }
    ]
