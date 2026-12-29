@@ -46,7 +46,8 @@ function setView(name, html, top=true){
 const BANK = id => IDX.banks.find(b => b.id === id);
 const bankOf = pid => IDX.banks.find(b => b.papers.some(p => p.id === pid));
 const pm = pid => { for(const b of IDX.banks){ const p = b.papers.find(x=>x.id===pid); if(p) return Object.assign({bank:b},p); } return null; };
-const titleOf = pid => { const p = pm(pid); return p ? (p.bank.id==='mrcog' ? p.exam+' · '+p.paper : p.paper+' '+p.exam) : pid; };
+const durOf = pid => { const p = pm(pid); return (p && p.duration) || bankOf(pid).duration; };
+const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='frca') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
 function paperIds(b){ return b.papers.map(p=>p.id); }
 
 /* ---------- progress state ---------- */
@@ -100,13 +101,13 @@ function home(){
 
   let hero;
   if(run && bankOf(run).id===b.id){
-    const s = S.p[run], left = s.start + b.duration*60000 - Date.now();
+    const s = S.p[run], left = s.start + durOf(run)*60000 - Date.now();
     hero = '<section class="hero"><div><span class="label">In progress</span><h2>'+esc(titleOf(run))+'</h2>'
       + '<p>'+answered(run)+' answered · <b id="timer">'+clock(left)+'</b> left</p>'
       + btn('Resume paper'+arrow(),'openPaper(\''+run+'\')')+'</div></section>';
   } else if(next){
     hero = '<section class="hero"><div><span class="label">Up next</span><h2>'+esc(titleOf(next))+'</h2>'
-      + '<p>'+pm(next).count+' questions · '+b.duration+' minutes · One best answer per question</p>'
+      + '<p>'+pm(next).count+' questions · '+durOf(next)+' minutes · One best answer per question</p>'
       + btn('Start paper'+arrow(),'openPaper(\''+next+'\')')+'</div></section>';
   } else {
     hero = '<section class="hero"><div><span class="label">Series complete</span><h2>All papers submitted</h2>'
@@ -134,7 +135,7 @@ function home(){
     + '<section class="card"><h3>Inside each paper</h3>'
     + row('Syllabus topics', st.topics || (pm(ids[0]).topics||[]).length)
     + (st.easy ? row('Easy', st.easy)+row('Moderate', st.moderate)+row('Hard', st.hard) : '')
-    + row('Questions', pm(ids[0]).count)+row('Time allowed', b.duration+' min')
+    + row('Questions', pm(ids[0]).count)+row('Time allowed', durOf(ids[0])+' min')
     + btn('Exam guide','guide()','full tint mt')+'</section>'
     + backup()+'</aside>';
 
@@ -171,7 +172,7 @@ function guide(){
   const b = BANK(S.bank);
   const diff = b.stats && b.stats.easy ? row('Easy', b.stats.easy)+row('Moderate', b.stats.moderate)+row('Hard', b.stats.hard) : '';
   modal('<div class="inner"><h2>Exam guide</h2>'
-   + '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+b.duration+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
+   + '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
    + '<p>The timer keeps running if you leave a paper, and the paper submits itself when time runs out. Answers and explanations appear after submission.</p>'
    + '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>'
    + '<h3 class="mb">Inside each paper</h3>'+(b.stats? row('Syllabus topics', b.stats.topics):'')+diff
@@ -247,7 +248,7 @@ function openPaper(pid, redo=false){
     + '<div class="acts">'+btn('Close','closePop()')+btn('Resume','closePop();openPaper(\''+run+'\')','primary')+'</div></div>');
   const b = bankOf(pid), n = pm(pid).count;
   modal('<div class="inner"><span class="label">'+esc(b.name)+'</span><h2>'+esc(titleOf(pid))+'</h2>'
-   + '<p>'+n+' questions · '+b.duration+' minutes · One best answer per question</p>'
+   + '<p>'+n+' questions · '+durOf(pid)+' minutes · One best answer per question</p>'
    + '<p>The timer runs continuously, including while the page is closed. At zero, your saved answers are submitted automatically.</p>'
    + (redo ? '<p class="note">Retaking replaces your answers and flags for this paper. Your previous score stays in your history.</p>' : '')
    + '<div class="acts">'+btn('Cancel','closePop()')+btn('Begin paper','start(\''+pid+'\')','primary')+'</div></div>');
@@ -265,7 +266,7 @@ function start(pid){
 
 function expire(){
   const run = running();
-  if(run && S.p[run].start + bankOf(run).duration*60000 <= Date.now()){ finish(run, true); return true; }
+  if(run && S.p[run].start + durOf(run)*60000 <= Date.now()){ finish(run, true); return true; }
   return false;
 }
 
@@ -273,7 +274,7 @@ function tick(){
   if(expire()) return;
   const run = running(), t = el('timer');
   if(run && t){
-    const left = S.p[run].start + bankOf(run).duration*60000 - Date.now();
+    const left = S.p[run].start + durOf(run)*60000 - Date.now();
     t.textContent = clock(left);
     const c = t.closest('.clock'); if(c) c.classList.toggle('late', left < 600000);
   }
@@ -283,8 +284,8 @@ function finish(pid, auto=false){
   if(done(pid) || !S.p[pid]) return;
   closePop();
   const s = S.p[pid];
-  s.end = Math.min(Date.now(), s.start + bankOf(pid).duration*60000);
-  s.auto = auto || s.end >= s.start + bankOf(pid).duration*60000;
+  s.end = Math.min(Date.now(), s.start + durOf(pid)*60000);
+  s.auto = auto || s.end >= s.start + durOf(pid)*60000;
   S.hist.push({p: pid, at: s.end, score: score(pid), spent: s.end - s.start, n: pm(pid).count});
   save();
   sendResult(pid);
@@ -306,6 +307,7 @@ function media(q){
     return '<table class="tbl">'+q.tab.map((r,i)=>'<tr>'+r.map(c=> (i===0 ? '<th>'+txt(c)+'</th>' : '<td>'+txt(c)+'</td>')).join('')+'</tr>').join('')+'</table>';
   }
   if(q.fig) return '<img class="fig" src="figures/'+encodeURIComponent(q.fig)+'" alt="Figure for this question" loading="lazy">';
+  if(q.hasImageMissing) return '<div class="fig missing">This question in the original bank shows a figure that is not included in this bank. Answer from the text.</div>';
   return '';
 }
 
@@ -352,7 +354,7 @@ function exam(){
     + btn('Clear answer','choose(-1)','quiet',a<0)
     + (pos<n-1 ? btn('Next '+arrow(),'go('+(pos+1)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
-    + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+b.duration+' minute paper · the timer keeps running if you leave.</p></aside>';
+    + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
   setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
   tick();
 }

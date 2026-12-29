@@ -178,3 +178,5 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
   .tools button{min-height:32px;padding:4px 7px;font-size:.75em}
 }
 @media print{header,footer,nav.links,.acts,.navfoot{display:none}}
+
+.fig.missing{border:1px dashed var(--line);background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.92em;margin:6px 0 16px;max-width:560px}
