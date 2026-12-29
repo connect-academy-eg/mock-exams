@@ -531,7 +531,10 @@ const FELLOW_VIDEO = {
   'mrcp1': 'https://youtu.be/ercqTGoG9aI',
   'mrcpch': 'https://youtu.be/KW5lRXLs2l8',
   'mrcog': 'https://youtu.be/r8HxYWfTXqw',
-  'mrcem': 'https://youtu.be/4sjUyq-AIRU'
+  'mrcog2': 'https://youtu.be/-8YQzqXyreM',
+  'mrcem': 'https://youtu.be/4sjUyq-AIRU',
+  'frca-primary': 'https://youtu.be/Az1mHVAmQUk',
+  'frca-mcai': 'https://youtu.be/Az1mHVAmQUk'
 };
 const WHATSAPP_NUMBER = '971522310644';
 
