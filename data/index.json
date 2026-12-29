@@ -1348,10 +1348,10 @@
    ]
   },
   {
-   "id": "frca",
-   "name": "FRCA",
+   "id": "frca-primary",
+   "name": "FRCA Primary MCQ",
    "short": "FRCA",
-   "tagline": "Primary FRCA: 10 mocks × 90 SBAs (30 Pharmacology · 30 Physiology · 30 Physics & Statistics) · 3 hours each · MCAI: 5 mocks × 2 papers × 100 SBAs · 90 minutes per paper",
+   "tagline": "10 mocks · 90 SBAs per mock (30 Pharmacology · 30 Physiology · 30 Physics & Statistics) · 3 hours each",
    "duration": 180,
    "unit": "Mock",
    "papers": [
@@ -1474,7 +1474,82 @@
       "Physics & Statistics"
      ],
      "duration": 180
+    }
+   ],
+   "groupCols": [
+    "Paper"
+   ],
+   "groups": [
+    {
+     "label": "Mock 01",
+     "papers": [
+      "frca-p01"
+     ]
     },
+    {
+     "label": "Mock 02",
+     "papers": [
+      "frca-p02"
+     ]
+    },
+    {
+     "label": "Mock 03",
+     "papers": [
+      "frca-p03"
+     ]
+    },
+    {
+     "label": "Mock 04",
+     "papers": [
+      "frca-p04"
+     ]
+    },
+    {
+     "label": "Mock 05",
+     "papers": [
+      "frca-p05"
+     ]
+    },
+    {
+     "label": "Mock 06",
+     "papers": [
+      "frca-p06"
+     ]
+    },
+    {
+     "label": "Mock 07",
+     "papers": [
+      "frca-p07"
+     ]
+    },
+    {
+     "label": "Mock 08",
+     "papers": [
+      "frca-p08"
+     ]
+    },
+    {
+     "label": "Mock 09",
+     "papers": [
+      "frca-p09"
+     ]
+    },
+    {
+     "label": "Mock 10",
+     "papers": [
+      "frca-p10"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "frca-mcai",
+   "name": "MCAI Primary MCQ",
+   "short": "MCAI",
+   "tagline": "5 mocks · 2 papers each · 100 SBAs per paper · 90 minutes per paper",
+   "duration": 90,
+   "unit": "Mock",
+   "papers": [
     {
      "id": "frca-mcai01-p1",
      "exam": "MCAI 01",
@@ -1601,66 +1676,6 @@
     "Paper 2"
    ],
    "groups": [
-    {
-     "label": "Mock 01",
-     "papers": [
-      "frca-p01"
-     ]
-    },
-    {
-     "label": "Mock 02",
-     "papers": [
-      "frca-p02"
-     ]
-    },
-    {
-     "label": "Mock 03",
-     "papers": [
-      "frca-p03"
-     ]
-    },
-    {
-     "label": "Mock 04",
-     "papers": [
-      "frca-p04"
-     ]
-    },
-    {
-     "label": "Mock 05",
-     "papers": [
-      "frca-p05"
-     ]
-    },
-    {
-     "label": "Mock 06",
-     "papers": [
-      "frca-p06"
-     ]
-    },
-    {
-     "label": "Mock 07",
-     "papers": [
-      "frca-p07"
-     ]
-    },
-    {
-     "label": "Mock 08",
-     "papers": [
-      "frca-p08"
-     ]
-    },
-    {
-     "label": "Mock 09",
-     "papers": [
-      "frca-p09"
-     ]
-    },
-    {
-     "label": "Mock 10",
-     "papers": [
-      "frca-p10"
-     ]
-    },
     {
      "label": "MCAI 01",
      "papers": [
