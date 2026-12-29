@@ -409,7 +409,7 @@ function exam(){
   const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
     + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
     + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
-  const counter = q.emq
+  const counter = (q.emq && span > 1)
     ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
     : '<b>Question '+(pos+1)+'</b> of '+n;
   const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
@@ -417,7 +417,7 @@ function exam(){
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
     + (q.emq ? emqExam(pos) : stem(q, a, false))
     + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
-    + (q.emq ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
+    + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
     + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
     + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
