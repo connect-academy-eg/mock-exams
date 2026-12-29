@@ -3,6 +3,86 @@
  "tagline": "Where great specialists are built",
  "banks": [
   {
+   "id": "mrcog2",
+   "name": "MRCOG Part 2",
+   "short": "MRCOG 2",
+   "tagline": "Mock 01 · 2 papers · 50 SBAs + 50 EMQs per paper · 180 minutes each",
+   "duration": 180,
+   "unit": "Mock",
+   "groupCols": [
+    "Paper 1",
+    "Paper 2"
+   ],
+   "stats": null,
+   "groups": [
+    {
+     "label": "Mock 01",
+     "papers": [
+      "mrcog2-01-p1",
+      "mrcog2-01-p2"
+     ]
+    }
+   ],
+   "papers": [
+    {
+     "id": "mrcog2-01-p1",
+     "exam": "Mock 01",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Pre-natal diagnosis",
+      "Urogynaecology",
+      "Fetal medicine",
+      "Obs Surgical practice",
+      "Family planning and pelvic infection",
+      "Epidemiology, neonatology, Stats",
+      "Early pregnancy complications",
+      "Medical disorders and pregnancy",
+      "Infertility / andrology / endocrinology",
+      "Hypertensive disorders of pregnancy",
+      "Oncology",
+      "Infections in pregnancy",
+      "Pelvic pain / endometriosis",
+      "Pre-term labour / PPROM",
+      "Menopause",
+      "Menstrual disorders  and Developmental Gynaecology",
+      "Gynae Surgical Practice",
+      "Management of labour",
+      "Antenatal and post-natal care",
+      "IT, Clinical Governance and Education"
+     ]
+    },
+    {
+     "id": "mrcog2-01-p2",
+     "exam": "Mock 01",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Early pregnancy complications",
+      "Oncology",
+      "Urogynaecology",
+      "Obs Surgical practice",
+      "Gynae Surgical Practice",
+      "Management of labour",
+      "Family planning and pelvic infection",
+      "Epidemiology, neonatology, Stats",
+      "Medical disorders and pregnancy",
+      "Infertility / andrology / endocrinology",
+      "Hypertensive disorders of pregnancy",
+      "Infections in pregnancy",
+      "Pelvic pain / endometriosis",
+      "Pre-natal diagnosis",
+      "Pre-term labour / PPROM",
+      "Menopause",
+      "Fetal medicine",
+      "Menstrual disorders  and Developmental Gynaecology",
+      "Antenatal and post-natal care",
+      "IT, Clinical Governance and Education"
+     ]
+    }
+   ]
+  },
+  {
    "id": "mrcog",
    "name": "MRCOG Part 1",
    "short": "MRCOG",
