@@ -567,14 +567,13 @@ function fellowAd(pid){
   return '<section class="fellow-ad" lang="ar" dir="rtl" aria-label="الزمالة مع Connect Academy">'
    + '<div class="fellow-copy">'
    + '<span class="fellow-kicker">Connect Academy · الزمالة</span>'
-   + '<h2>طريق الزمالة يبدأ من هنا</h2>'
-   + '<p class="sub">فيديوهات وكورسات بتحضّرك للزمالة خطوة بخطوة.</p>'
+   + '<h2>طريقك للنجاح يبدأ من هنا</h2>'
    + '</div>'
    + '<div class="fellow-actions">'
    + (vid ? '<a class="fellow-btn video" href="' + vid + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'video\',\'' + pid + '\',this.href)">'
         + play + '<span class="fellow-txt"><b>تفاصيل أكتر عن الزمالة</b><small>فيديو قصير عن التخصص</small></span></a>' : '')
    + '<a class="fellow-btn wa" href="' + wa + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'whatsapp\',\'' + pid + '\',this.href)">'
-   + waIco + '<span class="fellow-txt"><b>ابدأ الآن</b><small>كلّمنا على واتساب</small></span></a>'
+   + waIco + '<span class="fellow-txt"><b>ابدأ الآن</b><small>طريق الزمالة</small></span></a>'
    + '</div></section>';
 }
 
