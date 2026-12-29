@@ -8,7 +8,7 @@ let cur = null, pos = 0, filter = 'all', topic = -1, kind = 'paper', list = [], 
 let gateFor = null;
 
 /* ---------- storage ---------- */
-function fresh(){ return {v:1,size:16,night:false,bank:'mrcog',reg:null,p:{},hist:[]}; }
+function fresh(){ return {v:1,size:16,night:false,bank:'mrcog',bankSelected:false,reg:null,p:{},hist:[]}; }
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); return Object.assign(fresh(), s); } }catch(e){}
   return fresh();
@@ -78,7 +78,8 @@ function nav(active){
   const b = BANK(S.bank), t = tally(b);
   const items = [['Exams','home()',null],['Progress','progress()',null],['Error log','logView(2)',t.e],['Red flags','logView(3)',t.f]];
   return '<nav class="links">'+items.map(([label,fn,badge],i)=>
-    '<button class="'+(i===active?'active':'')+'" onclick="'+fn+'">'+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>').join('')+'</nav>';
+    '<button class="'+(i===active?'active':'')+'" onclick="'+fn+'">'+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>').join('')
+    + btn('Change specialty','changeSpecialty()','nav-change')+'</nav>';
 }
 function theme(){
   document.documentElement.classList.toggle('dark', !!S.night);
@@ -92,16 +93,10 @@ function night(){ S.night = !S.night; theme(); save(); }
 function home(){
   closePop();
   if(expire()) return;
+  if(!S.bankSelected) return bankChooser();
   const b = BANK(S.bank), t = tally(b), ids = paperIds(b);
   const run = running();
   const next = ids.find(pid => !done(pid)) || null;
-
-  const pick = '<div class="bankpick">'+IDX.banks.map(bk=>{
-    const tt = tally(bk);
-    return '<button class="bankcard '+(bk.id===b.id?'on':'')+'" onclick="switchBank(\''+bk.id+'\')">'
-      + '<b>'+esc(bk.name)+'</b><span>'+esc(bk.tagline)+'</span>'
-      + '<span>'+tt.n+' of '+tt.total+' papers submitted'+(tt.n?' · mean '+(tt.r/tt.n).toFixed(1)+'%':'')+'</span></button>';
-  }).join('')+'</div>';
 
   let hero;
   if(run && bankOf(run).id===b.id){
@@ -143,13 +138,34 @@ function home(){
     + btn('Exam guide','guide()','full tint mt')+'</section>'
     + backup()+'</aside>';
 
-  setView('home', nav(0) + '<div class="intro"><h1>Connect Academy exam simulator</h1><p class="sub">Timed practice papers with answers and explanations.</p></div>'
-    + pick + hero + '<div class="grid"><div class="stack">'+dir+'</div>'+side+'</div>');
+  setView('home', nav(0) + '<div class="home-title"><div class="intro"><h1>Connect Academy exam simulator</h1><p class="sub">Timed practice papers with answers and explanations.</p></div></div>'
+    + hero + '<div class="grid"><div class="stack">'+dir+'</div>'+side+'</div>');
   tick();
 }
 const arrow = ()=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 
-function switchBank(id){ S.bank = id; save(); home(); }
+function bankChooser(){
+  const cards = IDX.banks.map(bk=>{
+    const t = tally(bk);
+    return '<button class="bankcard select-bank-card" data-select-bank="'+esc(bk.id)+'">'
+      + '<b>'+esc(bk.name)+'</b><span>'+esc(bk.tagline)+'</span>'
+      + '<span>'+t.n+' of '+t.total+' papers submitted'+(t.n?' · mean '+(t.r/t.n).toFixed(1)+'%':'')+'</span>'
+      + '<span class="select-action">Open bank <span aria-hidden="true">→</span></span></button>';
+  }).join('');
+  setView('chooser','<section class="chooser-head"><span class="label">Exam simulator</span><h1>Choose your specialty</h1>'
+    + '<p class="sub">Select a question bank to open its mock exams, progress and study tools.</p></section>'
+    + '<div class="bankpick choose-banks">'+cards+'</div>');
+  document.querySelectorAll('[data-select-bank]').forEach(card=>{
+    card.addEventListener('click',()=>selectBank(card.dataset.selectBank));
+  });
+}
+function selectBank(id){
+  if(!BANK(id)) return;
+  S.bank=id; S.bankSelected=true; save(); home();
+}
+function changeSpecialty(){
+  S.bankSelected=false; save(); home();
+}
 
 function guide(){
   const b = BANK(S.bank);
