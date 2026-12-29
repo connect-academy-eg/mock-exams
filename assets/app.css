@@ -129,9 +129,10 @@ details.summary p{white-space:pre-wrap;margin:10px 0 0;font-size:.92em;line-heig
 table.tbl{border-collapse:collapse;margin:6px 0 16px;font-size:.9em;width:100%;max-width:520px;background:var(--panel)}
 table.tbl th,table.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 table.tbl th{background:var(--soft);font-weight:700}
-img.fig{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:6px 0 16px;background:#fff;padding:6px}
-.reviewfilter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-select{font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:40px;color:var(--ink);font-size:.88em}
+img.fig{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0 18px;background:#fff;padding:6px}
+.reviewfilter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;max-width:100%}
+.reviewfilter select{flex:1 1 160px}
+select{font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:40px;color:var(--ink);font-size:.88em;max-width:100%;min-width:0;text-overflow:ellipsis}
 .history{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.9em}
 .history:last-child{border-bottom:0}
 .history small{color:var(--mut)}
@@ -180,3 +181,39 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
 @media print{header,footer,nav.links,.acts,.navfoot{display:none}}
 
 .fig.missing{border:1px dashed var(--line);background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.92em;margin:6px 0 16px;max-width:560px}
+
+/* ---------- EMQ sets (shared option list) ---------- */
+.emq{margin-top:10px}
+.emqhead{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.emqlead{margin:0 0 10px;color:var(--mut);font-size:.92em;line-height:1.5}
+.emqlist{list-style:none;margin:0 0 16px;padding:12px;display:flex;flex-direction:column;gap:5px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.emqopt{display:flex;gap:10px;align-items:flex-start;padding:5px 7px;border-radius:8px;font-size:.95em;line-height:1.45}
+.emqopt .letter{flex:0 0 25px;height:25px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-weight:750;font-size:.8em;color:var(--mut)}
+.emqopt div{flex:1;min-width:0;white-space:pre-wrap}
+.emqopt .end{margin-left:auto;color:var(--ok)}
+.emqopt.right{background:var(--okbg)}
+.emqopt.right .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.emqstem{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:0 0 11px;background:var(--panel)}
+.emqstem.done{border-color:var(--brand2)}
+.emqtext{display:flex;gap:10px;font-size:.98em;line-height:1.58}
+.emqtext b{flex:0 0 auto;color:var(--brand2);font-weight:800}
+.emqtext div{flex:1;min-width:0;white-space:pre-wrap}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.pick{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:750;font-size:.85em;display:grid;place-items:center;cursor:pointer;padding:0}
+.pick:hover{border-color:var(--brand2)}
+.pick.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.pick.mark{cursor:default}
+.pick.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.pick.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.emqstem .verdict{margin-top:9px;font-size:.9em;font-weight:650}
+.emqstem .verdict.good{color:var(--ok)}
+.emqstem .verdict.bad{color:var(--bad)}
+.emqscore{margin:-4px 0 12px;font-size:.95em;color:var(--mut)}
+.emqscore b{color:var(--fg,inherit)}
+.exhtml{font-size:.94em;line-height:1.62}
+.exhtml p{margin:0 0 9px}
+.exhtml ul,.exhtml ol{margin:0 0 9px;padding-left:20px}
+.exhtml li{margin:0 0 4px}
+.exhtml strong{font-weight:750}
+.exhtml table{border-collapse:collapse;margin:6px 0 12px;font-size:.9em}
+.exhtml td,.exhtml th{border:1px solid var(--line);padding:5px 8px}

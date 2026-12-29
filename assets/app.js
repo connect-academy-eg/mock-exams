@@ -2,6 +2,7 @@
 /* Connect Academy exam simulator — static, no build step. */
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
 const AB = 'ABCDE';
+const LET = 'ABCDEFGHIJKLMNO';   /* EMQ option letters: sets carry up to 15 options */
 const KEY = 'connect.exam.v1';
 let IDX = null, META = {}, S = load(), view = 'home';
 let cur = null, pos = 0, filter = 'all', topic = -1, kind = 'paper', list = [], cursor = 0;
@@ -47,8 +48,10 @@ const BANK = id => IDX.banks.find(b => b.id === id);
 const bankOf = pid => IDX.banks.find(b => b.papers.some(p => p.id === pid));
 const pm = pid => { for(const b of IDX.banks){ const p = b.papers.find(x=>x.id===pid); if(p) return Object.assign({bank:b},p); } return null; };
 const durOf = pid => { const p = pm(pid); return (p && p.duration) || bankOf(pid).duration; };
-const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
+const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='mrcog2'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
 function paperIds(b){ return b.papers.map(p=>p.id); }
+const formatLine = pid => pm(pid).count+' questions · '+durOf(pid)+' minutes · '
+  + (bankOf(pid).id==='mrcog2' ? '50 SBAs + 50 EMQs' : 'One best answer per question');
 
 /* ---------- progress state ---------- */
 const st = pid => S.p[pid];
@@ -107,7 +110,7 @@ function home(){
       + btn('Resume paper'+arrow(),'openPaper(\''+run+'\')')+'</div></section>';
   } else if(next){
     hero = '<section class="hero"><div><span class="label">Up next</span><h2>'+esc(titleOf(next))+'</h2>'
-      + '<p>'+pm(next).count+' questions · '+durOf(next)+' minutes · One best answer per question</p>'
+      + '<p>'+formatLine(next)+'</p>'
       + btn('Start paper'+arrow(),'openPaper(\''+next+'\')')+'</div></section>';
   } else {
     hero = '<section class="hero"><div><span class="label">Series complete</span><h2>All papers submitted</h2>'
@@ -172,9 +175,13 @@ function guide(){
   const b = BANK(S.bank);
   const diff = b.stats && b.stats.easy ? row('Easy', b.stats.easy)+row('Moderate', b.stats.moderate)+row('Hard', b.stats.hard) : '';
   modal('<div class="inner"><h2>Exam guide</h2>'
-   + '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
+   + (b.id==='mrcog2'
+       ? '<p>Each paper is '+pm(paperIds(b)[0]).count+' questions in '+durOf(paperIds(b)[0])+' minutes: Section A is 50 single-best-answer questions with five options, Section B is 50 extended-matching questions arranged in sets. A set shows one shared option list and one to three stems; you pick one option for every stem. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
+       : '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>')
    + '<p>The timer keeps running if you leave a paper, and the paper submits itself when time runs out. Answers and explanations appear after submission.</p>'
-   + '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>'
+   + (b.id==='mrcog2'
+       ? '<p>In Section A use <b>A–E</b> to answer; in Section B tap a letter under each stem. <b>← →</b> moves between questions and sets, and <b>F</b> flags one.</p>'
+       : '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>')
    + '<h3 class="mb">Inside each paper</h3>'+(b.stats? row('Syllabus topics', b.stats.topics):'')+diff
    + '<p class="sub" style="margin-top:14px">Practice material for revision. Topic labels and difficulty levels are study aids. There is no fixed pass mark here, and this simulator is not affiliated with the RCOG or the RCPCH.</p>'
    + btn('Close','closePop()','primary full')+'</div>');
@@ -248,7 +255,7 @@ function openPaper(pid, redo=false){
     + '<div class="acts">'+btn('Close','closePop()')+btn('Resume','closePop();openPaper(\''+run+'\')','primary')+'</div></div>');
   const b = bankOf(pid), n = pm(pid).count;
   modal('<div class="inner"><span class="label">'+esc(b.name)+'</span><h2>'+esc(titleOf(pid))+'</h2>'
-   + '<p>'+n+' questions · '+durOf(pid)+' minutes · One best answer per question</p>'
+   + '<p>'+formatLine(pid)+'</p>'
    + '<p>The timer runs continuously, including while the page is closed. At zero, your saved answers are submitted automatically.</p>'
    + (redo ? '<p class="note">Retaking replaces your answers and flags for this paper. Your previous score stays in your history.</p>' : '')
    + '<div class="acts">'+btn('Cancel','closePop()')+btn('Begin paper','start(\''+pid+'\')','primary')+'</div></div>');
@@ -322,6 +329,60 @@ function stem(q, a, review){
   return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+'<div class="options" role="group">'+opts+'</div>';
 }
 
+/* ---------- EMQ sets: one shared option list, one to three stems ---------- */
+function setStart(i){ const qs = META[cur].questions; return (qs[i] && qs[i].emq) ? i - (qs[i].si||0) : i; }
+function setLen(i){ const qs = META[cur].questions, st = setStart(i); return (qs[st] && qs[st].emq) ? (qs[st].sn||1) : 1; }
+function setAnswered(i){
+  const s = S.p[cur], st = setStart(i), n = setLen(i);
+  for(let j=0;j<n;j++){ if(s.a[st+j] >= 0) return true; }
+  return false;
+}
+function pick(i, k){ if(expire() || view!=='exam') return; S.p[cur].a[i] = k; save(); exam(); }
+function clearSet(i){
+  if(expire()) return;
+  const s = S.p[cur], st = setStart(i), n = setLen(i);
+  for(let j=0;j<n;j++) s.a[st+j] = -1;
+  save(); exam();
+}
+
+function emqHead(q0, n){
+  return '<div class="emqhead"><span class="pill">EMQ · shared option list</span><span class="sub">'+esc(q0.t||'')+'</span></div>'
+    + '<p class="emqlead">Choose one option for each of the '+n+' stem'+(n>1?'s':'')+' below. The same list applies to all of them.</p>';
+}
+
+function emqExam(i){
+  const qs = META[cur].questions, s = S.p[cur], st = setStart(i), n = setLen(i), q0 = qs[st];
+  const opts = q0.o.map((o,k)=>'<li class="emqopt"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div></li>').join('');
+  const stems = qs.slice(st, st+n).map((q,j)=>{
+    const ii = st+j, a = s.a[ii];
+    const picks = q0.o.map((o,k)=>'<button class="pick'+(k===a?' on':'')+'" aria-pressed="'+(k===a)+'" aria-label="Stem '+(j+1)+', option '+LET[k]+'" onclick="pick('+ii+','+k+')">'+LET[k]+'</button>').join('');
+    return '<div class="emqstem'+(a>=0?' done':'')+'"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + '<div class="picks" role="group" aria-label="Answer for stem '+(j+1)+'">'+picks+'</div></div>';
+  }).join('');
+  return '<div class="emq">'+emqHead(q0, n)+'<ol class="emqlist">'+opts+'</ol>'+stems+'</div>';
+}
+
+function emqReview(i){
+  const qs = META[cur].questions, s = S.p[cur], st = setStart(i), n = setLen(i), q0 = qs[st];
+  const used = {}; qs.slice(st, st+n).forEach(q=>{ used[q.a] = (used[q.a]||0)+1; });
+  const opts = q0.o.map((o,k)=>'<li class="emqopt'+(used[k]?' right':'')+'"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div>'+(used[k]?'<b class="end">✓</b>':'')+'</li>').join('');
+  let right = 0;
+  const stems = qs.slice(st, st+n).map((q,j)=>{
+    const ii = st+j, a = s.a[ii], ok = q.a === a; if(ok) right++;
+    const marks = q0.o.map((o,k)=>{
+      let cls = ''; if(k===q.a) cls = 'right'; else if(k===a) cls = 'wrong';
+      return '<span class="pick mark '+cls+'">'+LET[k]+'</span>';
+    }).join('');
+    return '<div class="emqstem"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + '<div class="picks">'+marks+'</div>'
+      + '<div class="verdict '+(ok?'good':'bad')+'">'+(ok ? 'Correct' : 'Your answer: '+(a<0?'none':LET[a]+') '+txt(q0.o[a])))+' · correct: '+LET[q.a]+') '+txt(q0.o[q.a])+'</div></div>';
+  }).join('');
+  const ex = q0.xh ? '<div class="exhtml">'+q0.xh+'</div>' : (q0.x ? '<p>'+txt(q0.x)+'</p>' : '');
+  return '<div class="emq">'+emqHead(q0, n)+'<div class="emqscore"><b>'+right+' / '+n+'</b> stems correct</div>'
+    + '<ol class="emqlist">'+opts+'</ol>'+stems
+    + (ex ? '<div class="explain"><div class="verdict">Explanation for this set</div>'+ex+'</div>' : '')+'</div>';
+}
+
 function mapHTML(rev){
   const s = S.p[cur], n = pm(cur).count;
   return '<h3>Question navigator</h3><p class="sub mb">'+answered(cur)+' answered · '+(n-answered(cur))+' blank · '+flagged(cur)+' flagged</p>'
@@ -341,18 +402,23 @@ function showMap(){ modal('<div class="inner">'+mapHTML(view==='review')+btn('Cl
 
 function exam(){
   if(expire()) return;
-  const b = bankOf(cur), n = pm(cur).count, s = S.p[cur], q = META[cur].questions[pos], a = s.a[pos];
+  const b = bankOf(cur), n = pm(cur).count, s = S.p[cur], qs = META[cur].questions;
+  pos = setStart(pos);                       /* a set always opens on its first stem */
+  const q = qs[pos], a = s.a[pos], span = q.emq ? (q.sn||1) : 1;
   s.at = pos; save();
   const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
     + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
     + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
-  const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter"><b>Question '+(pos+1)+'</b> of '+n+'</div>'
+  const counter = q.emq
+    ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
+    : '<b>Question '+(pos+1)+'</b> of '+n;
+  const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
     + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
-    + stem(q, a, false)
+    + (q.emq ? emqExam(pos) : stem(q, a, false))
     + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
-    + btn('Clear answer','choose(-1)','quiet',a<0)
-    + (pos<n-1 ? btn('Next '+arrow(),'go('+(pos+1)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
+    + (q.emq ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
+    + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
     + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
   setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
@@ -454,15 +520,22 @@ function logView(k, t=-1){
 function refresh(at=0){
   const b = BANK(S.bank);
   const ids = kind==='paper' ? [cur] : finishedIn(b);
+  const hit = (q, a, f) => {
+    const ok = q.a === a;
+    if(topic!==-1 && topic!==q.t) return false;
+    return filter==='all' || filter==='wrong' && a>=0 && !ok || filter==='miss' && !ok || filter==='blank' && a<0
+        || filter==='flags' && f || filter==='correct' && ok;
+  };
   list = [];
   ids.forEach(pid=>{
     const qs = META[pid] ? META[pid].questions : [];
     const s = S.p[pid]; if(!s) return;
     qs.forEach((q,i)=>{
-      const a = s.a[i], ok = q.a===a;
-      if(topic!==-1 && topic!==q.t) return;
-      if(filter==='all' || filter==='wrong' && a>=0 && !ok || filter==='miss' && !ok || filter==='blank' && a<0
-         || filter==='flags' && s.f[i] || filter==='correct' && ok) list.push([pid,i]);
+      if(q.emq && q.si>0) return;                     /* an EMQ set is one screen */
+      const n = q.emq ? (q.sn||1) : 1;
+      let keep = false;
+      for(let j=0;j<n && !keep;j++) keep = hit(qs[i+j], s.a[i+j], s.f[i+j]);
+      if(keep) list.push([pid,i]);
     });
   });
   cursor = Math.min(at, Math.max(0, list.length-1));
@@ -471,6 +544,13 @@ function refresh(at=0){
 function move(n){ if(n>=0 && n<list.length){ cursor=n; drawReview(); } }
 
 function explainHTML(q, ok, a){
+  if(q.xh){
+    return '<div class="explain"><div class="verdict '+(ok?'good':'bad')+'">'
+      + (ok ? 'Correct' : a<0 ? 'Unanswered' : 'Your answer: '+AB[a])
+      + '</div><div class="sub" style="margin-bottom:6px">Best answer: <b>'+AB[q.a]+') '+txt(q.o[q.a])+'</b></div>'
+      + '<div class="exhtml">'+q.xh+'</div></div>'
+      + (q.s ? '<details class="summary"><summary>Topic summary · learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
+  }
   const lines = String(q.x||'').split('\n');
   const body = lines.map(line=>{
     const m = /^([A-E])\)\s/.test(line.trim());
@@ -509,10 +589,10 @@ function drawReview(reset=true){
   const q = META[pid].questions[i], s = S.p[pid], a = s.a[i], ok = q.a===a;
   cur = pid; pos = i;
   const body = '<div class="grid"><section class="card">'
-    + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
+    + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? '–'+(i+q.sn) : '')+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
     + btn((s.f[i]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
     + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
-    + stem(q, a, true) + explainHTML(q, ok, a)
+    + (q.emq ? emqReview(i) : stem(q, a, true) + explainHTML(q, ok, a))
     + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
     + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
     + btn('Next '+arrow(),'move('+(cursor+1)+')','primary',cursor+1===list.length)+'</div></section>'
@@ -586,7 +666,7 @@ document.addEventListener('keydown', e=>{
     if(k==='ARROWRIGHT') go(pos+1);
     else if(k==='ARROWLEFT') go(pos-1);
     else if(k==='F') toggleFlag();
-    else if(k.length===1 && AB.includes(k)) choose(AB.indexOf(k));
+    else if(k.length===1 && AB.includes(k) && !META[cur].questions[setStart(pos)].emq) choose(AB.indexOf(k));
   } else if(view==='review' && list.length){
     if(k==='ARROWRIGHT') move(cursor+1);
     else if(k==='ARROWLEFT') move(cursor-1);
