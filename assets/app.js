@@ -347,7 +347,9 @@ function clearSet(i){
 
 function emqHead(q0, n){
   return '<div class="emqhead"><span class="pill">EMQ · shared option list</span><span class="sub">'+esc(q0.t||'')+'</span></div>'
-    + '<p class="emqlead">Choose one option for each of the '+n+' stem'+(n>1?'s':'')+' below. The same list applies to all of them.</p>';
+    + '<p class="emqlead">'+(n>1
+        ? 'Choose one option for each of the '+n+' stems below. The same list applies to all of them.'
+        : 'Choose one option from the list for the stem below.')+'</p>';
 }
 
 function emqExam(i){
@@ -357,6 +359,7 @@ function emqExam(i){
     const ii = st+j, a = s.a[ii];
     const picks = q0.o.map((o,k)=>'<button class="pick'+(k===a?' on':'')+'" aria-pressed="'+(k===a)+'" aria-label="Stem '+(j+1)+', option '+LET[k]+'" onclick="pick('+ii+','+k+')">'+LET[k]+'</button>').join('');
     return '<div class="emqstem'+(a>=0?' done':'')+'"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + media(q)
       + '<div class="picks" role="group" aria-label="Answer for stem '+(j+1)+'">'+picks+'</div></div>';
   }).join('');
   return '<div class="emq">'+emqHead(q0, n)+'<ol class="emqlist">'+opts+'</ol>'+stems+'</div>';
@@ -374,6 +377,7 @@ function emqReview(i){
       return '<span class="pick mark '+cls+'">'+LET[k]+'</span>';
     }).join('');
     return '<div class="emqstem"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + media(q)
       + '<div class="picks">'+marks+'</div>'
       + '<div class="verdict '+(ok?'good':'bad')+'">'+(ok ? 'Correct' : 'Your answer: '+(a<0?'none':LET[a]+') '+txt(q0.o[a])))+' · correct: '+LET[q.a]+') '+txt(q0.o[q.a])+'</div></div>';
   }).join('');
