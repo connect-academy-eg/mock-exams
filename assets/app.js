@@ -1,6 +1,6 @@
 'use strict';
 /* Connect Academy exam simulator — static, no build step. */
-const ENDPOINT = '';                 /* Apps Script web-app /exec URL, filled after deploy */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
 const AB = 'ABCDE';
 const KEY = 'connect.exam.v1';
 let IDX = null, META = {}, S = load(), view = 'home';
