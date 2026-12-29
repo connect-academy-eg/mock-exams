@@ -370,6 +370,23 @@ function accuracy(ids, fn){
    + rows.map(({t,n,r})=>btn('<span>'+txt(t)+'</span>'+track(r/n*100)+'<b>'+r+'/'+n+'</b>', fn(t), 'topicrow')).join('')+'</section>';
 }
 
+const RESULT_ADS = [
+  'النتيجة دي تمرين… التحضير الحقيقي مع كورسات Connect Academy.',
+  'عايز تعدّي من أول مرة؟ كورسات Connect بتحضّرك للامتحان خطوة بخطوة.',
+  'كل سؤال غلط هنا فرصة تتصلح قبل الامتحان — Connect Academy معاك من أول خطوة.'
+];
+const CONNECT_FACEBOOK = 'https://www.facebook.com/Connectacademy1/';
+const FELLOWSHIP_UPDATES_URL = 'https://www.facebook.com/share/1FkgH4Ntyn/';
+function resultPromo(){
+  const copy = RESULT_ADS[Math.floor(Math.random() * RESULT_ADS.length)];
+  return '<section class="result-promo" lang="ar" dir="rtl" aria-label="تابع Connect Academy">'
+    + '<p class="result-promo-copy">' + copy + '</p>'
+    + '<div class="result-promo-actions">'
+    + '<a class="fb-action fb-follow" href="' + FELLOWSHIP_UPDATES_URL + '" target="_blank" rel="noopener noreferrer">تابعنا هنا لكل جديد في الزمالة</a>'
+    + '<a class="fb-action fb-like" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">Like Connect</a>'
+    + '</div></section>';
+}
+
 function summary(pid){
   closePop(); cur = pid;
   const b = bankOf(pid), s = S.p[pid], n = pm(pid).count, v = score(pid);
@@ -388,7 +405,7 @@ function summary(pid){
     + '<div class="acts mt">'+btn('Review all','reviewPaper(\''+pid+'\')','primary')
     + btn('Errors & blanks','reviewPaper(\''+pid+'\',\'miss\')','',v===n)
     + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
-    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>';
+    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + resultPromo();
 
   const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
     + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
