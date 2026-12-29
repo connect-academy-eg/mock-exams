@@ -47,7 +47,7 @@ const BANK = id => IDX.banks.find(b => b.id === id);
 const bankOf = pid => IDX.banks.find(b => b.papers.some(p => p.id === pid));
 const pm = pid => { for(const b of IDX.banks){ const p = b.papers.find(x=>x.id===pid); if(p) return Object.assign({bank:b},p); } return null; };
 const durOf = pid => { const p = pm(pid); return (p && p.duration) || bankOf(pid).duration; };
-const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='frca') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
+const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
 function paperIds(b){ return b.papers.map(p=>p.id); }
 
 /* ---------- progress state ---------- */
@@ -600,7 +600,7 @@ function boot(){
   theme();
   fetch('data/index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
     IDX = idx;
-    if(!IDX.banks.some(b=>b.id===S.bank)) S.bank = IDX.banks[0].id;
+    if(!IDX.banks.some(b=>b.id===S.bank)){ S.bank = IDX.banks[0].id; S.bankSelected = false; save(); }
     if(S.reg && !S.reg.sent) sendReg();
     return loadAll(Object.keys(S.p)).catch(()=>{});
   }).then(()=>{
