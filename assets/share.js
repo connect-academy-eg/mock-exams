@@ -141,32 +141,32 @@ function renderCard(pid){
     x.direction = 'rtl';
     x.fillStyle = 'rgba(244,239,227,.9)';
     x.font = '600 29px ' + sans;
-    x.fillText('استعد مع Connect Academy', W / 2, 382);
+    x.fillText('التحضير الحقيقي يبدأ هنا', W / 2, 382);
     x.direction = 'ltr';
 
     x.fillStyle = gold;
     x.font = '600 25px ' + sans;
-    x.fillText('EXAM SIMULATOR', W / 2, 412);
+    x.fillText('EXAM SIMULATOR', W / 2, 424);
 
     x.fillStyle = 'rgba(244,239,227,.72)';
     x.font = '600 33px ' + sans;
-    x.fillText(bankOf(pid).name, W / 2, 470);
+    x.fillText(bankOf(pid).name, W / 2, 482);
 
     x.fillStyle = cream;
     x.font = '700 54px ' + sans;
     const lines = wrapLines(x, titleOf(pid), 860).slice(0, 2);
-    lines.forEach((ln, i) => x.fillText(ln, W / 2, 546 + i * 64));
+    lines.forEach((ln, i) => x.fillText(ln, W / 2, 558 + i * 64));
 
     x.fillStyle = gold;
     x.font = '700 196px ' + serif;
-    x.fillText(pct + '%', W / 2, 800);
+    x.fillText(pct + '%', W / 2, 814);
 
     x.fillStyle = 'rgba(244,239,227,.82)';
     x.font = '500 34px ' + sans;
-    x.fillText(v + ' of ' + n + ' correct', W / 2, 866);
+    x.fillText(v + ' of ' + n + ' correct', W / 2, 880);
 
     x.strokeStyle = 'rgba(216,181,103,.45)'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(W / 2 - 190, 928); x.lineTo(W / 2 + 190, 928); x.stroke();
+    x.beginPath(); x.moveTo(W / 2 - 190, 942); x.lineTo(W / 2 + 190, 942); x.stroke();
 
     const spent = Math.max(0, (s.end || 0) - (s.start || 0));
     const left = [
