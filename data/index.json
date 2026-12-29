@@ -1712,6 +1712,41 @@
      ]
     }
    ]
+  },
+  {
+   "id": "mrcem",
+   "name": "MRCEM Primary",
+   "short": "MRCEM",
+   "tagline": "1 mock · 180 SBAs · 180 minutes · mixed across the six basic sciences",
+   "duration": 180,
+   "unit": "Mock",
+   "groupCols": [
+    "Paper"
+   ],
+   "papers": [
+    {
+     "id": "mrcem-01",
+     "exam": "Mock 01",
+     "paper": "",
+     "count": 180,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Evidence Based Medicine"
+     ]
+    }
+   ],
+   "groups": [
+    {
+     "label": "Mock 01",
+     "papers": [
+      "mrcem-01"
+     ]
+    }
+   ]
   }
  ]
 }
