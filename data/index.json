@@ -1,0 +1,1077 @@
+{
+ "brand": "Connect Academy",
+ "tagline": "Where great specialists are built",
+ "banks": [
+  {
+   "id": "mrcog",
+   "name": "MRCOG Part 1",
+   "short": "MRCOG",
+   "tagline": "10 mock exams · 2 papers each · 100 SBAs per paper · 150 minutes each",
+   "duration": 150,
+   "unit": "Mock",
+   "papers": [
+    {
+     "id": "mrcog-01-p1",
+     "exam": "Mock 01",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Microbiology",
+      "Pharmacology",
+      "Pathology",
+      "Clinical management",
+      "Epidemiology & biostatistics",
+      "Endocrinology",
+      "Genetics",
+      "Biochemistry",
+      "Embryology",
+      "Data interpretation",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-01-p2",
+     "exam": "Mock 01",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Biochemistry",
+      "Clinical management",
+      "Epidemiology & biostatistics",
+      "Embryology",
+      "Endocrinology",
+      "Data interpretation",
+      "Genetics",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-02-p1",
+     "exam": "Mock 02",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Physiology",
+      "Pharmacology",
+      "Anatomy",
+      "Pathology",
+      "Microbiology",
+      "Endocrinology",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Clinical management",
+      "Data interpretation",
+      "Genetics",
+      "Embryology",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-02-p2",
+     "exam": "Mock 02",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Clinical management",
+      "Physiology",
+      "Anatomy",
+      "Pharmacology",
+      "Microbiology",
+      "Pathology",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Endocrinology",
+      "Genetics",
+      "Data interpretation",
+      "Immunology",
+      "Embryology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-03-p1",
+     "exam": "Mock 03",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Data interpretation",
+      "Physiology",
+      "Pharmacology",
+      "Anatomy",
+      "Pathology",
+      "Microbiology",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Clinical management",
+      "Embryology",
+      "Genetics",
+      "Endocrinology",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-03-p2",
+     "exam": "Mock 03",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pathology",
+      "Pharmacology",
+      "Microbiology",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Data interpretation",
+      "Clinical management",
+      "Endocrinology",
+      "Genetics",
+      "Immunology",
+      "Embryology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-04-p1",
+     "exam": "Mock 04",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Pharmacology",
+      "Physiology",
+      "Pathology",
+      "Microbiology",
+      "Clinical management",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Endocrinology",
+      "Data interpretation",
+      "Immunology",
+      "Genetics",
+      "Embryology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-04-p2",
+     "exam": "Mock 04",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Biochemistry",
+      "Anatomy",
+      "Pharmacology",
+      "Physiology",
+      "Microbiology",
+      "Pathology",
+      "Endocrinology",
+      "Data interpretation",
+      "Epidemiology & biostatistics",
+      "Clinical management",
+      "Genetics",
+      "Embryology",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-05-p1",
+     "exam": "Mock 05",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Data interpretation",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Anatomy",
+      "Microbiology",
+      "Biochemistry",
+      "Clinical management",
+      "Endocrinology",
+      "Epidemiology & biostatistics",
+      "Embryology",
+      "Genetics",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-05-p2",
+     "exam": "Mock 05",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Endocrinology",
+      "Data interpretation",
+      "Clinical management",
+      "Embryology",
+      "Genetics",
+      "Biophysics",
+      "Immunology"
+     ]
+    },
+    {
+     "id": "mrcog-06-p1",
+     "exam": "Mock 06",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Microbiology",
+      "Physiology",
+      "Anatomy",
+      "Pathology",
+      "Pharmacology",
+      "Biochemistry",
+      "Endocrinology",
+      "Epidemiology & biostatistics",
+      "Clinical management",
+      "Genetics",
+      "Data interpretation",
+      "Immunology",
+      "Embryology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-06-p2",
+     "exam": "Mock 06",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Genetics",
+      "Physiology",
+      "Anatomy",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Epidemiology & biostatistics",
+      "Clinical management",
+      "Endocrinology",
+      "Biochemistry",
+      "Data interpretation",
+      "Embryology",
+      "Biophysics",
+      "Immunology"
+     ]
+    },
+    {
+     "id": "mrcog-07-p1",
+     "exam": "Mock 07",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Clinical management",
+      "Physiology",
+      "Pharmacology",
+      "Anatomy",
+      "Pathology",
+      "Microbiology",
+      "Biochemistry",
+      "Epidemiology & biostatistics",
+      "Embryology",
+      "Immunology",
+      "Endocrinology",
+      "Data interpretation",
+      "Genetics",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-07-p2",
+     "exam": "Mock 07",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Genetics",
+      "Physiology",
+      "Anatomy",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Clinical management",
+      "Data interpretation",
+      "Endocrinology",
+      "Embryology",
+      "Biophysics",
+      "Immunology"
+     ]
+    },
+    {
+     "id": "mrcog-08-p1",
+     "exam": "Mock 08",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Physiology",
+      "Anatomy",
+      "Pathology",
+      "Microbiology",
+      "Endocrinology",
+      "Clinical management",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Data interpretation",
+      "Biophysics",
+      "Genetics",
+      "Embryology",
+      "Immunology"
+     ]
+    },
+    {
+     "id": "mrcog-08-p2",
+     "exam": "Mock 08",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Anatomy",
+      "Physiology",
+      "Pathology",
+      "Microbiology",
+      "Clinical management",
+      "Data interpretation",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Endocrinology",
+      "Genetics",
+      "Embryology",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-09-p1",
+     "exam": "Mock 09",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Clinical management",
+      "Physiology",
+      "Pharmacology",
+      "Anatomy",
+      "Microbiology",
+      "Pathology",
+      "Endocrinology",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Genetics",
+      "Data interpretation",
+      "Embryology",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-09-p2",
+     "exam": "Mock 09",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Endocrinology",
+      "Physiology",
+      "Anatomy",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Genetics",
+      "Epidemiology & biostatistics",
+      "Biochemistry",
+      "Clinical management",
+      "Immunology",
+      "Data interpretation",
+      "Embryology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-10-p1",
+     "exam": "Mock 10",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Anatomy",
+      "Physiology",
+      "Pharmacology",
+      "Pathology",
+      "Microbiology",
+      "Epidemiology & biostatistics",
+      "Clinical management",
+      "Endocrinology",
+      "Biochemistry",
+      "Data interpretation",
+      "Embryology",
+      "Genetics",
+      "Immunology",
+      "Biophysics"
+     ]
+    },
+    {
+     "id": "mrcog-10-p2",
+     "exam": "Mock 10",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Epidemiology & biostatistics",
+      "Anatomy",
+      "Physiology",
+      "Pathology",
+      "Pharmacology",
+      "Microbiology",
+      "Endocrinology",
+      "Clinical management",
+      "Biochemistry",
+      "Genetics",
+      "Data interpretation",
+      "Embryology",
+      "Immunology",
+      "Biophysics"
+     ]
+    }
+   ],
+   "groupCols": [
+    "Paper 1",
+    "Paper 2"
+   ],
+   "groups": [
+    {
+     "label": "Mock 01",
+     "papers": [
+      "mrcog-01-p1",
+      "mrcog-01-p2"
+     ]
+    },
+    {
+     "label": "Mock 02",
+     "papers": [
+      "mrcog-02-p1",
+      "mrcog-02-p2"
+     ]
+    },
+    {
+     "label": "Mock 03",
+     "papers": [
+      "mrcog-03-p1",
+      "mrcog-03-p2"
+     ]
+    },
+    {
+     "label": "Mock 04",
+     "papers": [
+      "mrcog-04-p1",
+      "mrcog-04-p2"
+     ]
+    },
+    {
+     "label": "Mock 05",
+     "papers": [
+      "mrcog-05-p1",
+      "mrcog-05-p2"
+     ]
+    },
+    {
+     "label": "Mock 06",
+     "papers": [
+      "mrcog-06-p1",
+      "mrcog-06-p2"
+     ]
+    },
+    {
+     "label": "Mock 07",
+     "papers": [
+      "mrcog-07-p1",
+      "mrcog-07-p2"
+     ]
+    },
+    {
+     "label": "Mock 08",
+     "papers": [
+      "mrcog-08-p1",
+      "mrcog-08-p2"
+     ]
+    },
+    {
+     "label": "Mock 09",
+     "papers": [
+      "mrcog-09-p1",
+      "mrcog-09-p2"
+     ]
+    },
+    {
+     "label": "Mock 10",
+     "papers": [
+      "mrcog-10-p1",
+      "mrcog-10-p2"
+     ]
+    }
+   ],
+   "stats": {
+    "topics": 14,
+    "easy": 25,
+    "moderate": 60,
+    "hard": 15
+   }
+  },
+  {
+   "id": "mrcpch",
+   "name": "MRCPCH",
+   "short": "MRCPCH",
+   "tagline": "FOP & TAS papers · 2019–2025 · 100 SBAs per paper · 120 minutes each",
+   "duration": 120,
+   "unit": "Year",
+   "papers": [
+    {
+     "id": "mrcpch-fop-2019",
+     "exam": "2019",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Adolescent Health/Medicine",
+      "Safeguarding",
+      "Infection, Immunology and Allergy",
+      "Cardiology",
+      "Diabetes Mellitus",
+      "Nutrition",
+      "Ethics and Law",
+      "Behavioural Medicine/Psychiatry",
+      "Nephro-urology",
+      "Neurodevelopment and Neurodisability",
+      "Science of Practice",
+      "Musculoskeletal",
+      "Ophthalmology",
+      "Dermatology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Pharmacology",
+      "Genetics and Dysmorphology",
+      "Endocrinology and Growth",
+      "Respiratory Medicine with ENT",
+      "Haematology and Oncology",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Neonatology",
+      "Palliative Care and Pain Management",
+      "Neurology",
+      "Patient Safety and Clinical Governance"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2020",
+     "exam": "2020",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Infection, Immunology and Allergy",
+      "Pharmacology",
+      "Ophthalmology",
+      "Neonatology",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Nutrition",
+      "Nephro-urology",
+      "Cardiology",
+      "Adolescent Health/Medicine",
+      "Genetics and Dysmorphology",
+      "Respiratory Medicine with ENT",
+      "Behavioural Medicine/Psychiatry",
+      "Dermatology",
+      "Musculoskeletal",
+      "Patient Safety and Clinical Governance",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Haematology and Oncology",
+      "Ethics and Law",
+      "Neurodevelopment and Neurodisability",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Safeguarding",
+      "Endocrinology and Growth",
+      "Neurology",
+      "Palliative Care and Pain Management",
+      "Diabetes Mellitus",
+      "Science of Practice"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2021",
+     "exam": "2021",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Respiratory Medicine with ENT",
+      "Neurology",
+      "Ethics and Law",
+      "Infection, Immunology and Allergy",
+      "Patient Safety and Clinical Governance",
+      "Behavioural Medicine/Psychiatry",
+      "Cardiology",
+      "Neonatology",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Nutrition",
+      "Neurodevelopment and Neurodisability",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Haematology and Oncology",
+      "Dermatology",
+      "Endocrinology and Growth",
+      "Genetics and Dysmorphology",
+      "Safeguarding",
+      "Nephro-urology",
+      "Diabetes Mellitus",
+      "Palliative Care and Pain Management",
+      "Pharmacology",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Musculoskeletal",
+      "Ophthalmology",
+      "Adolescent Health/Medicine",
+      "Science of Practice"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2022",
+     "exam": "2022",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Infection, Immunology and Allergy",
+      "Diabetes Mellitus",
+      "Behavioural Medicine/Psychiatry",
+      "Ophthalmology",
+      "Musculoskeletal",
+      "Cardiology",
+      "Safeguarding",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Nephro-urology",
+      "Ethics and Law",
+      "Respiratory Medicine with ENT",
+      "Patient Safety and Clinical Governance",
+      "Haematology and Oncology",
+      "Genetics and Dysmorphology",
+      "Neurodevelopment and Neurodisability",
+      "Nutrition",
+      "Endocrinology and Growth",
+      "Science of Practice",
+      "Dermatology",
+      "Neonatology",
+      "Neurology",
+      "Palliative Care and Pain Management",
+      "Pharmacology",
+      "Adolescent Health/Medicine"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2023",
+     "exam": "2023",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Nephro-urology",
+      "Endocrinology and Growth",
+      "Cardiology",
+      "Pharmacology",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Behavioural Medicine/Psychiatry",
+      "Infection, Immunology and Allergy",
+      "Neonatology",
+      "Dermatology",
+      "Neurodevelopment and Neurodisability",
+      "Nutrition",
+      "Musculoskeletal",
+      "Safeguarding",
+      "Genetics and Dysmorphology",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Palliative Care and Pain Management",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Neurology",
+      "Ethics and Law",
+      "Respiratory Medicine with ENT",
+      "Patient Safety and Clinical Governance",
+      "Haematology and Oncology",
+      "Diabetes Mellitus",
+      "Adolescent Health/Medicine",
+      "Ophthalmology",
+      "Science of Practice"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2024",
+     "exam": "2024",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Infection, Immunology and Allergy",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Nutrition",
+      "Ophthalmology",
+      "Nephro-urology",
+      "Neurology",
+      "Adolescent Health/Medicine",
+      "Ethics and Law",
+      "Respiratory Medicine with ENT",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Diabetes Mellitus",
+      "Science of Practice",
+      "Patient Safety and Clinical Governance",
+      "Neurodevelopment and Neurodisability",
+      "Safeguarding",
+      "Haematology and Oncology",
+      "Cardiology",
+      "Dermatology",
+      "Genetics and Dysmorphology",
+      "Behavioural Medicine/Psychiatry",
+      "Pharmacology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Endocrinology and Growth",
+      "Palliative Care and Pain Management",
+      "Musculoskeletal",
+      "Neonatology"
+     ]
+    },
+    {
+     "id": "mrcpch-fop-2025",
+     "exam": "2025",
+     "paper": "FOP",
+     "count": 100,
+     "topics": [
+      "Musculoskeletal",
+      "Endocrinology and Growth",
+      "Nutrition",
+      "Neonatology",
+      "Dermatology",
+      "Diabetes Mellitus",
+      "Infection, Immunology and Allergy",
+      "Ophthalmology",
+      "Nephro-urology",
+      "Genetics and Dysmorphology",
+      "Pharmacology",
+      "Neurology",
+      "Respiratory Medicine with ENT",
+      "Neurodevelopment and Neurodisability",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Behavioural Medicine/Psychiatry",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Safeguarding",
+      "Haematology and Oncology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Cardiology",
+      "Adolescent Health/Medicine",
+      "Ethics and Law"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2019",
+     "exam": "2019",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Nephro-urology",
+      "Safeguarding",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Haematology and Oncology",
+      "Science of Practice",
+      "Diabetes Mellitus",
+      "Respiratory Medicine with ENT",
+      "Ophthalmology",
+      "Palliative Care and Pain Management",
+      "Cardiology",
+      "Nutrition",
+      "Adolescent Health/Medicine",
+      "Behavioural Medicine/Psychiatry",
+      "Patient Safety and Clinical Governance",
+      "Infection, Immunology and Allergy",
+      "Genetics and Dysmorphology",
+      "Neonatology",
+      "Ethics and Law",
+      "Endocrinology and Growth",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Musculoskeletal",
+      "Dermatology",
+      "Neurology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Pharmacology",
+      "Neurodevelopment and Neurodisability"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2020",
+     "exam": "2020",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Genetics and Dysmorphology",
+      "Cardiology",
+      "Patient Safety and Clinical Governance",
+      "Endocrinology and Growth",
+      "Musculoskeletal",
+      "Haematology and Oncology",
+      "Adolescent Health/Medicine",
+      "Infection, Immunology and Allergy",
+      "Dermatology",
+      "Neonatology",
+      "Palliative Care and Pain Management",
+      "Diabetes Mellitus",
+      "Respiratory Medicine with ENT",
+      "Safeguarding",
+      "Ophthalmology",
+      "Nutrition",
+      "Neurodevelopment and Neurodisability",
+      "Ethics and Law",
+      "Behavioural Medicine/Psychiatry",
+      "Neurology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Nephro-urology",
+      "Science of Practice"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2021",
+     "exam": "2021",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Science of Practice",
+      "Pharmacology",
+      "Infection, Immunology and Allergy",
+      "Respiratory Medicine with ENT",
+      "Adolescent Health/Medicine",
+      "Ophthalmology",
+      "Genetics and Dysmorphology",
+      "Neurology",
+      "Ethics and Law",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Patient Safety and Clinical Governance",
+      "Neonatology",
+      "Musculoskeletal",
+      "Nutrition",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Dermatology",
+      "Safeguarding",
+      "Endocrinology and Growth",
+      "Nephro-urology",
+      "Cardiology",
+      "Haematology and Oncology",
+      "Behavioural Medicine/Psychiatry",
+      "Diabetes Mellitus",
+      "Palliative Care and Pain Management",
+      "Neurodevelopment and Neurodisability"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2022",
+     "exam": "2022",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Musculoskeletal",
+      "Endocrinology and Growth",
+      "Neurology",
+      "Respiratory Medicine with ENT",
+      "Nutrition",
+      "Neonatology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Ophthalmology",
+      "Pharmacology",
+      "Nephro-urology",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Science of Practice",
+      "Safeguarding",
+      "Genetics and Dysmorphology",
+      "Infection, Immunology and Allergy",
+      "Patient Safety and Clinical Governance",
+      "Ethics and Law",
+      "Adolescent Health/Medicine",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Palliative Care and Pain Management",
+      "Diabetes Mellitus",
+      "Dermatology",
+      "Cardiology",
+      "Haematology and Oncology",
+      "Neurodevelopment and Neurodisability",
+      "Behavioural Medicine/Psychiatry"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2023",
+     "exam": "2023",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Genetics and Dysmorphology",
+      "Neonatology",
+      "Ophthalmology",
+      "Diabetes Mellitus",
+      "Palliative Care and Pain Management",
+      "Pharmacology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Adolescent Health/Medicine",
+      "Cardiology",
+      "Neurodevelopment and Neurodisability",
+      "Science of Practice",
+      "Neurology",
+      "Infection, Immunology and Allergy",
+      "Nephro-urology",
+      "Dermatology",
+      "Ethics and Law",
+      "Endocrinology and Growth",
+      "Patient Safety and Clinical Governance",
+      "Musculoskeletal",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Nutrition",
+      "Respiratory Medicine with ENT",
+      "Haematology and Oncology",
+      "Behavioural Medicine/Psychiatry",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Safeguarding"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2024",
+     "exam": "2024",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Endocrinology and Growth",
+      "Ethics and Law",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Neonatology",
+      "Science of Practice",
+      "Cardiology",
+      "Haematology and Oncology",
+      "Neurology",
+      "Infection, Immunology and Allergy",
+      "Nephro-urology",
+      "Ophthalmology",
+      "Nutrition",
+      "Pharmacology",
+      "Dermatology",
+      "Safeguarding",
+      "Diabetes Mellitus",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Genetics and Dysmorphology",
+      "Respiratory Medicine with ENT",
+      "Patient Safety and Clinical Governance",
+      "Neurodevelopment and Neurodisability",
+      "Adolescent Health/Medicine",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Behavioural Medicine/Psychiatry",
+      "Palliative Care and Pain Management",
+      "Musculoskeletal"
+     ]
+    },
+    {
+     "id": "mrcpch-tas-2025",
+     "exam": "2025",
+     "paper": "TAS",
+     "count": 100,
+     "topics": [
+      "Adolescent Health/Medicine",
+      "Gastroenterology and Hepatology (including surgical abdominal conditions)",
+      "Neonatology",
+      "Pharmacology",
+      "Nephro-urology",
+      "Science of Practice",
+      "Metabolism and Metabolic Medicine (including fluid management and acid base balance)",
+      "Ethics and Law",
+      "Haematology and Oncology",
+      "Musculoskeletal",
+      "Respiratory Medicine with ENT",
+      "Dermatology",
+      "Genetics and Dysmorphology",
+      "Palliative Care and Pain Management",
+      "Infection, Immunology and Allergy",
+      "Neurodevelopment and Neurodisability",
+      "Ophthalmology",
+      "Cardiology",
+      "Safeguarding",
+      "Endocrinology and Growth",
+      "Diabetes Mellitus",
+      "Nutrition",
+      "Neurology",
+      "Emergency Medicine (including accidents and poisoning)",
+      "Patient Safety and Clinical Governance"
+     ]
+    }
+   ],
+   "groupCols": [
+    "FOP",
+    "TAS"
+   ],
+   "groups": [
+    {
+     "label": "2019",
+     "papers": [
+      "mrcpch-fop-2019",
+      "mrcpch-tas-2019"
+     ]
+    },
+    {
+     "label": "2020",
+     "papers": [
+      "mrcpch-fop-2020",
+      "mrcpch-tas-2020"
+     ]
+    },
+    {
+     "label": "2021",
+     "papers": [
+      "mrcpch-fop-2021",
+      "mrcpch-tas-2021"
+     ]
+    },
+    {
+     "label": "2022",
+     "papers": [
+      "mrcpch-fop-2022",
+      "mrcpch-tas-2022"
+     ]
+    },
+    {
+     "label": "2023",
+     "papers": [
+      "mrcpch-fop-2023",
+      "mrcpch-tas-2023"
+     ]
+    },
+    {
+     "label": "2024",
+     "papers": [
+      "mrcpch-fop-2024",
+      "mrcpch-tas-2024"
+     ]
+    },
+    {
+     "label": "2025",
+     "papers": [
+      "mrcpch-fop-2025",
+      "mrcpch-tas-2025"
+     ]
+    }
+   ],
+   "stats": {
+    "topics": 26
+   }
+  }
+ ]
+}
