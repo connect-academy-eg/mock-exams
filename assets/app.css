@@ -166,10 +166,13 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
 @media(max-width:900px){
   .grid{grid-template-columns:1fr}
   .bankpick{grid-template-columns:1fr}
-  .directory{grid-template-columns:1fr 86px 86px 70px;font-size:.84em}
+  .directory{grid-template-columns:minmax(0,1fr) repeat(2,minmax(76px,86px));font-size:.84em}
+  .directory.one-paper{grid-template-columns:minmax(0,1fr) minmax(76px,86px)}
   .exammap{display:none}
   .directory .total{display:none}
-  .directory.title{grid-template-columns:1fr 86px 86px}
+  .directory.title{grid-template-columns:minmax(0,1fr) repeat(2,minmax(76px,86px))}
+  .directory.title.one-paper{grid-template-columns:minmax(0,1fr) minmax(76px,86px)}
+  .directory button{width:100%;min-height:44px}
 }
 @media(max-width:520px){
   .brand{gap:8px}
