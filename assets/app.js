@@ -1,6 +1,6 @@
 'use strict';
 /* Connect Academy exam simulator — static, no build step. */
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
+const ENDPOINT = window.ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
 const AB = 'ABCDE';
 const LET = 'ABCDEFGHIJKLMNO';   /* EMQ option letters: sets carry up to 15 options */
 const KEY = 'connect.exam.v1';
@@ -234,13 +234,13 @@ function submitGate(ev){
 
 function sendReg(){
   if(!S.reg || S.reg.sent) return;
-  if(!ENDPOINT){ S.reg.pending = true; save(); return; }
+  if(!window.ENDPOINT){ S.reg.pending = true; save(); return; }
   const body = new URLSearchParams({
     name: S.reg.name, phone: S.reg.phone, at: new Date(S.reg.at).toISOString(),
     reached: S.reg.reached || '', papers: String(S.reg.papers || 0),
     bank: BANK(S.bank).name, page: location.href
   });
-  fetch(ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
     .then(()=>{ S.reg.sent = true; S.reg.pending = false; save(); })
     .catch(()=>{ S.reg.pending = true; save(); });
 }
