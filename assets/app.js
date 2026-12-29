@@ -174,7 +174,7 @@ function showGate(pid, then){
    + '<p class="sub">قبل ما تبدأ الورقة الجديدة، اكتب اسمك ورقم تليفونك عشان نكمّل معاك.</p></div>'
    + '<form onsubmit="return submitGate(event)" novalidate>'
    + '<div class="field"><label for="g-name">الاسم / Name</label><input id="g-name" name="name" autocomplete="name" placeholder="اسمك بالكامل" value="'+(S.reg?esc(S.reg.name):'')+'"></div>'
-   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">رقم مصري من 11 رقم، يبدأ بأحد البادئات:</div><div class="hint" dir="ltr" style="text-align:right">010 · 011 · 012 · 015</div><div class="err" id="g-err" hidden></div></div>'
+   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="+201012345678" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">اكتب رقمك بأي صيغة دولية، مثل +201012345678</div><div class="hint" dir="ltr" style="text-align:right">مصري: 010 · 011 · 012 · 015</div><div class="err" id="g-err" hidden></div></div>'
    + (p ? '<p class="sub">Next paper: <b>'+esc(titleOf(pid))+'</b></p>' : '')
    + '<div class="acts">'+(pid?btn('لاحقًا / Later','closePop()'):'')+btn('متابعة / Continue','','primary')+'</div>'
    + '</form></div>');
@@ -183,11 +183,7 @@ function showGate(pid, then){
 }
 
 function normPhone(v){
-  let s = String(v||'').replace(/[\s\-().]/g,'');
-  if(/^\+20/.test(s)) s = '0'+s.slice(3);
-  else if(/^0020/.test(s)) s = '0'+s.slice(4);
-  else if(/^20\d{10}$/.test(s)) s = '0'+s.slice(2);
-  return s;
+  return String(v||'').trim().replace(/[\s\-().]/g,'');   /* keep the number as typed, international form included */
 }
 
 function submitGate(ev){
@@ -196,7 +192,7 @@ function submitGate(ev){
   const phone = normPhone(el('g-phone').value);
   const err = el('g-err');
   if(name.length < 3){ err.hidden = false; err.textContent = 'اكتب اسمك (٣ حروف على الأقل)'; el('g-name').focus(); return false; }
-  if(!/^01[0125]\d{8}$/.test(phone)){ err.hidden = false; err.textContent = 'رقم مصري غير صحيح، لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015'; el('g-phone').focus(); return false; }
+  if(!/^\+?\d{8,15}$/.test(phone)){ err.hidden = false; err.textContent = 'اكتب رقم صحيح: كود الدولة + الأرقام (٨ إلى ١٥ رقم)، مثل +201012345678'; el('g-phone').focus(); return false; }
   const first = Object.keys(S.p)[0];
   S.reg = {name, phone, at: Date.now(), sent: false,
            reached: gateFor && gateFor.pid ? gateFor.pid : first,
