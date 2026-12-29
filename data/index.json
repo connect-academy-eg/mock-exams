@@ -1346,6 +1346,357 @@
      ]
     }
    ]
+  },
+  {
+   "id": "frca",
+   "name": "FRCA",
+   "short": "FRCA",
+   "tagline": "Primary FRCA: 10 mocks × 90 SBAs (30 Pharmacology · 30 Physiology · 30 Physics & Statistics) · 3 hours each · MCAI: 5 mocks × 2 papers × 100 SBAs · 90 minutes per paper",
+   "duration": 180,
+   "unit": "Mock",
+   "papers": [
+    {
+     "id": "frca-p01",
+     "exam": "Mock 01",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Pharmacology",
+      "Physiology",
+      "Physics & Statistics"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p02",
+     "exam": "Mock 02",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physics & Statistics",
+      "Pharmacology",
+      "Physiology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p03",
+     "exam": "Mock 03",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physics & Statistics",
+      "Physiology",
+      "Pharmacology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p04",
+     "exam": "Mock 04",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physics & Statistics",
+      "Physiology",
+      "Pharmacology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p05",
+     "exam": "Mock 05",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Pharmacology",
+      "Physiology",
+      "Physics & Statistics"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p06",
+     "exam": "Mock 06",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physiology",
+      "Physics & Statistics",
+      "Pharmacology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p07",
+     "exam": "Mock 07",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physics & Statistics",
+      "Physiology",
+      "Pharmacology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p08",
+     "exam": "Mock 08",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physiology",
+      "Physics & Statistics",
+      "Pharmacology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p09",
+     "exam": "Mock 09",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physics & Statistics",
+      "Pharmacology",
+      "Physiology"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-p10",
+     "exam": "Mock 10",
+     "paper": "",
+     "count": 90,
+     "topics": [
+      "Physiology",
+      "Pharmacology",
+      "Physics & Statistics"
+     ],
+     "duration": 180
+    },
+    {
+     "id": "frca-mcai01-p1",
+     "exam": "MCAI 01",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Physics & Statistics",
+      "Physiology"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai01-p2",
+     "exam": "MCAI 01",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Physiology",
+      "Pharmacology",
+      "Physics & Statistics"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai02-p1",
+     "exam": "MCAI 02",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Physiology",
+      "Pharmacology",
+      "Physics & Statistics"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai02-p2",
+     "exam": "MCAI 02",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Physics & Statistics",
+      "Pharmacology",
+      "Physiology"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai03-p1",
+     "exam": "MCAI 03",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Physics & Statistics",
+      "Physiology",
+      "Pharmacology"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai03-p2",
+     "exam": "MCAI 03",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Physiology",
+      "Pharmacology",
+      "Physics & Statistics"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai04-p1",
+     "exam": "MCAI 04",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Physiology",
+      "Physics & Statistics"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai04-p2",
+     "exam": "MCAI 04",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Physics & Statistics",
+      "Pharmacology",
+      "Physiology"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai05-p1",
+     "exam": "MCAI 05",
+     "paper": "Paper 1",
+     "count": 100,
+     "topics": [
+      "Pharmacology",
+      "Physics & Statistics",
+      "Physiology"
+     ],
+     "duration": 90
+    },
+    {
+     "id": "frca-mcai05-p2",
+     "exam": "MCAI 05",
+     "paper": "Paper 2",
+     "count": 100,
+     "topics": [
+      "Physics & Statistics",
+      "Pharmacology",
+      "Physiology"
+     ],
+     "duration": 90
+    }
+   ],
+   "groupCols": [
+    "Paper 1",
+    "Paper 2"
+   ],
+   "groups": [
+    {
+     "label": "Mock 01",
+     "papers": [
+      "frca-p01"
+     ]
+    },
+    {
+     "label": "Mock 02",
+     "papers": [
+      "frca-p02"
+     ]
+    },
+    {
+     "label": "Mock 03",
+     "papers": [
+      "frca-p03"
+     ]
+    },
+    {
+     "label": "Mock 04",
+     "papers": [
+      "frca-p04"
+     ]
+    },
+    {
+     "label": "Mock 05",
+     "papers": [
+      "frca-p05"
+     ]
+    },
+    {
+     "label": "Mock 06",
+     "papers": [
+      "frca-p06"
+     ]
+    },
+    {
+     "label": "Mock 07",
+     "papers": [
+      "frca-p07"
+     ]
+    },
+    {
+     "label": "Mock 08",
+     "papers": [
+      "frca-p08"
+     ]
+    },
+    {
+     "label": "Mock 09",
+     "papers": [
+      "frca-p09"
+     ]
+    },
+    {
+     "label": "Mock 10",
+     "papers": [
+      "frca-p10"
+     ]
+    },
+    {
+     "label": "MCAI 01",
+     "papers": [
+      "frca-mcai01-p1",
+      "frca-mcai01-p2"
+     ]
+    },
+    {
+     "label": "MCAI 02",
+     "papers": [
+      "frca-mcai02-p1",
+      "frca-mcai02-p2"
+     ]
+    },
+    {
+     "label": "MCAI 03",
+     "papers": [
+      "frca-mcai03-p1",
+      "frca-mcai03-p2"
+     ]
+    },
+    {
+     "label": "MCAI 04",
+     "papers": [
+      "frca-mcai04-p1",
+      "frca-mcai04-p2"
+     ]
+    },
+    {
+     "label": "MCAI 05",
+     "papers": [
+      "frca-mcai05-p1",
+      "frca-mcai05-p2"
+     ]
+    }
+   ]
   }
  ]
 }
