@@ -188,7 +188,7 @@ function guide(){
 }
 
 /* ---------- registration gate ---------- */
-function gateRequired(){ return !S.reg && Object.keys(S.p).length > 0; }
+function gateRequired(){ return !S.reg; }
 
 function showGate(pid, then){
   gateFor = {pid: pid||null, then: then||null};
@@ -419,6 +419,7 @@ function exam(){
   const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
     + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
+    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
     + (q.emq ? emqExam(pos) : stem(q, a, false))
     + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
     + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
@@ -504,7 +505,6 @@ function summary(pid){
 
   const aside = '<aside class="stack">'+combined+btn('← Exam directory','home()')+backup()+'</aside>';
   setView('summary', nav(0)+head+'<div class="grid"><div class="stack">'+main+accuracy([pid], t=>"reviewPaper('"+pid+"','all',"+JSON.stringify(t)+")")+'</div>'+aside+'</div>');
-  if(!S.reg) setTimeout(()=>showGate(other||null), 400);
 }
 
 /* ---------- review ---------- */
@@ -596,6 +596,7 @@ function drawReview(reset=true){
     + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? '–'+(i+q.sn) : '')+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
     + btn((s.f[i]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
     + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
+    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
     + (q.emq ? emqReview(i) : stem(q, a, true) + explainHTML(q, ok, a))
     + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
     + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
@@ -623,7 +624,7 @@ function progress(){
   }
   const reg = S.reg
     ? '<section class="card"><h3>Your details</h3>'+row('Name', esc(S.reg.name))+row('Phone', esc(S.reg.phone))+row('Saved', S.reg.sent ? '✓ sent' : (S.reg.pending ? 'waiting' : '—'))+'</section>'
-    : '<section class="card"><h3>Your details</h3><p class="sub">Not registered yet. You will be asked for your name and phone before the second paper.</p>'+btn('Register now','showGate()','full tint mt')+'</section>';
+    : '<section class="card"><h3>Your details</h3><p class="sub">Not registered yet. You will be asked for your name and phone before your first paper.</p>'+btn('Register now','showGate()','full tint mt')+'</section>';
   const aside = '<aside class="stack"><div class="card"><h3 class="mb">Latest attempts</h3>'
     + row('Papers', t.n+' / '+t.total)+row('Mean score', t.n?(t.r/t.n).toFixed(1)+'%':'—')
     + row('Correct', t.r)+row('Incorrect', t.e)+row('Unanswered', t.u)+'</div>'+reg+backup()+'</aside>';
