@@ -840,7 +840,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick();
 /* ---------- boot ---------- */
 function boot(){
   theme();
-  fetch('../data/index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
+  fetch('../bank-index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
     IDX = idx;
     if(!IDX.banks.some(b=>b.id===S.bank)){ S.bank = IDX.banks[0].id; S.bankSelected = false; save(); }
     if(S.reg && !S.reg.sent) sendReg();
