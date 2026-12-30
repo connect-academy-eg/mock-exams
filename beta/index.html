@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f3538">
+<title>Connect Academy · Exam Simulator (beta)</title>
+<meta name="description" content="Connect Academy exam simulator — MRCOG Part 1 and Part 2 mock exams, MRCPCH FOP/TAS papers and MRCP Part 1 papers, timed, with answers and explanations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3538'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23d8b567' text-anchor='middle'%3ECA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=b1">
+<link rel="stylesheet" href="specialty.css?v=b1">
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <button class="brand" onclick="home()" aria-label="Connect Academy home">
+      <img class="brand-logo" src="../connect-logo.png" alt="Connect Academy logo">
+      <span><strong>Connect Academy</strong><small>Where great specialists are built</small></span>
+    </button>
+    <div class="tools">
+      <button onclick="scale(-1)" aria-label="Smaller text" title="Smaller text">A−</button>
+      <button onclick="scale(1)" aria-label="Larger text" title="Larger text">A+</button>
+      <button id="theme" onclick="night()" aria-pressed="false" aria-label="Toggle dark mode" title="Dark mode">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="wrap" style="margin:14px auto 0"><div style="background:#0f3538;color:#d8b567;border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.5">نسخة تجريبية · Beta — الأوراق بتيجي من الدرايف بعد التأكد من التسجيل. لو حصلت مشكلة في التحميل هتلاقي رسالة واضحة وزرار إعادة المحاولة.</div></div>
+<main id="app" class="wrap"><div class="loading">Loading exam bank…</div></main>
+<dialog id="popup"></dialog>
+<footer id="foot"><div class="wrap">Connect Academy · Independent practice · Not affiliated with RCOG, RCPCH or MRCP(UK) · Progress is saved in this browser. Submitted results are shared with Connect Academy.</div></footer>
+<script src="app.js?v=b1"></script>
+<script src="share.js?v=b1"></script>
+</body>
+</html>

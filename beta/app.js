@@ -1,0 +1,856 @@
+'use strict';
+/* Connect Academy exam simulator — static, no build step. */
+const ENDPOINT = window.ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
+const AB = 'ABCDE';
+const LET = 'ABCDEFGHIJKLMNO';   /* EMQ option letters: sets carry up to 15 options */
+const KEY = 'connect.exam.v1';
+let IDX = null, META = {}, S = load(), view = 'home';
+let cur = null, pos = 0, filter = 'all', topic = -1, kind = 'paper', list = [], cursor = 0;
+let gateFor = null;
+
+/* ---------- storage ---------- */
+function fresh(){ return {v:1,size:16,night:false,bank:'mrcog',bankSelected:false,reg:null,p:{},hist:[]}; }
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); return Object.assign(fresh(), s); } }catch(e){}
+  return fresh();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageWarn(); } }
+let warned = false;
+function storageWarn(){
+  if(warned) return; warned = true;
+  modal('<div class="inner"><h2>Browser storage is blocked</h2><p>Your answers cannot be saved in this browser. Keep this tab open, and export a backup from the Progress page before closing.</p>'+btn('OK','closePop()','primary')+'</div>');
+}
+
+/* ---------- small helpers ---------- */
+const el = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function txt(s){
+  return esc(s).replace(/\^(\d+)/g,'<sup>$1</sup>').replace(/\^(st|nd|rd|th)\b/gi,'<sup>$1</sup>');
+}
+const btn = (t,f,c='',d=false)=>'<button class="'+c+'" onclick="'+String(f).replace(/"/g,'&quot;')+'"'+(d?' disabled':'')+'>'+t+'</button>';
+const row = (t,v)=>'<div class="stat"><span>'+t+'</span><b>'+v+'</b></div>';
+const track = n=>'<div class="track"><i style="width:'+Math.max(0,Math.min(100,n))+'%"></i></div>';
+const ring = (v,t)=>'<div class="ring" style="--v:'+v+'"><div>'+t+'</div></div>';
+const zero = n => String(n).padStart(2,'0');
+function clock(ms){
+  const t = Math.max(0, Math.ceil(ms/1000));
+  return [Math.floor(t/3600), Math.floor(t/60)%60, t%60].map(zero).join(':');
+}
+function modal(html){ const p = el('popup'); p.innerHTML = html; if(!p.open) p.showModal(); }
+function closePop(){ const p = el('popup'); if(p.open) p.close(); }
+function setView(name, html, top=true){
+  view = name; el('app').innerHTML = html;
+  if(top) window.scrollTo(0,0);
+}
+
+/* ---------- catalogue ---------- */
+const BANK = id => IDX.banks.find(b => b.id === id);
+const bankOf = pid => IDX.banks.find(b => b.papers.some(p => p.id === pid));
+const pm = pid => { for(const b of IDX.banks){ const p = b.papers.find(x=>x.id===pid); if(p) return Object.assign({bank:b},p); } return null; };
+const durOf = pid => { const p = pm(pid); return (p && p.duration) || bankOf(pid).duration; };
+const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='mrcog2'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
+function paperIds(b){ return b.papers.map(p=>p.id); }
+const formatLine = pid => pm(pid).count+' questions · '+durOf(pid)+' minutes · '
+  + (bankOf(pid).id==='mrcog2' ? '50 SBAs + 50 EMQs' : 'One best answer per question');
+
+/* ---------- progress state ---------- */
+const st = pid => S.p[pid];
+const done = pid => !!(S.p[pid] && S.p[pid].end);
+const answered = pid => (S.p[pid] ? S.p[pid].a.filter(a=>a>=0).length : 0);
+const flagged = pid => (S.p[pid] ? S.p[pid].f.filter(Boolean).length : 0);
+function score(pid){
+  const s = S.p[pid], m = META[pid]; if(!s || !m) return 0;
+  return m.questions.reduce((n,q,i)=> n + (q.a === s.a[i] ? 1 : 0), 0);
+}
+function running(){ return Object.keys(S.p).find(pid => S.p[pid] && !S.p[pid].end) || null; }
+function finishedIn(b){ return paperIds(b).filter(done); }
+function tally(b){
+  const ps = finishedIn(b); const qs = ps.reduce((n,pid)=> n + (pm(pid)?.count||100), 0);
+  let r=0,e=0,u=0,f=0;
+  ps.forEach(pid=>{ const s=S.p[pid], n=pm(pid).count, sc=score(pid);
+    r+=sc; e+=answered(pid)-sc; u+=n-answered(pid); f+=flagged(pid); });
+  return {n:ps.length, total:paperIds(b).length, r, e, u, f, qs};
+}
+function metaLoad(pid){
+  if(META[pid]) return Promise.resolve(META[pid]);
+  pendingPid = pid;
+  const reg = S.reg || {};
+  const q = '?cmd=paper&pid='+encodeURIComponent(pid)
+    + '&name='+encodeURIComponent(reg.name||'')+'&phone='+encodeURIComponent(reg.phone||'');
+  const t0 = performance.now();
+  return fetch(ENDPOINT + q, {cache:'no-store'}).then(r=>r.text()).then(async txt=>{
+    let box; try{ box = JSON.parse(txt); }catch(e){ throw {code:'server'}; }
+    if(!box.ok) throw {code: box.error || 'server'};
+    const bin = Uint8Array.from(atob(box.data), c=>c.charCodeAt(0));
+    let json;
+    if(box.enc === 'gzip'){
+      if(typeof DecompressionStream === 'undefined') throw {code:'browser'};
+      const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+      json = await new Response(stream).text();
+    } else {
+      json = new TextDecoder().decode(bin);
+    }
+    const m = JSON.parse(json);
+    m.__ms = Math.round(performance.now()-t0);
+    META[pid]=m; pendingPid=null; return m;
+  }).catch(err=>{ paperFail(pid, (err && err.code) || 'server'); throw err; });
+}
+var pendingPid = null;
+
+/* a clear message instead of an empty screen when the paper cannot be loaded */
+function paperFail(pid, code){
+  const AR = {
+    auth: 'اسمك أو رقم تليفونك مش مسجل عندنا. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم في فورم التسجيل، وبعدها افتح الورقة.',
+    rate: 'فتحت الورقة كذا مرة في وقت قصير. استنى دقيقة وجرب تاني.',
+    missing: 'الورقة دي مش متاحة دلوقتي. جرب ورقة تانية أو كلمنا.',
+    browser: 'المتصفح قديم شوية ومش عارف يفتح الورقة. حدّث المتصفح أو افتح الموقع من كروم أو سفاري.',
+    pid: 'حصل خطأ في اسم الورقة. ارجع للقائمة وجرب تاني.',
+    server: 'السيرفر مش رادّ دلوقتي. الورقة مش ضايعة، جرب تاني بعد لحظات.'
+  };
+  const EN = {
+    auth: 'Your name or phone is not on the registration list. Register again with the same name and phone you used in the sign-up form, then open the paper.',
+    rate: 'Too many attempts in a short time. Wait a minute and try again.',
+    missing: 'This paper is not available right now. Try another paper or contact us.',
+    browser: 'This browser is too old to open the paper. Please update it or use Chrome or Safari.',
+    pid: 'There was a problem with the paper name. Go back to the list and try again.',
+    server: 'The server is not responding right now. Nothing is lost, try again in a moment.'
+  };
+  const ar = AR[code] || AR.server, en = EN[code] || EN.server;
+  el('app').innerHTML = '<section class="card" style="margin-top:26px">'
+    + '<h3>تعذر تحميل الورقة · Could not load the paper</h3>'
+    + '<p class="sub" dir="rtl">'+ar+'</p>'
+    + '<p class="sub" dir="ltr">'+en+'</p>'
+    + '<div class="acts mt">'+btn('إعادة المحاولة · Retry','retryPaper()','primary')
+    + btn('الرجوع للقائمة · Back to list','home()','quiet')+'</div></section>';
+}
+
+function retryPaper(){
+  const pid = pendingPid || cur;
+  if(!pid) return home();
+  el('app').innerHTML = '<div class="loading">Loading paper…</div>';
+  loadAll([pid]).then(()=>openPaper(pid)).catch(()=>{});
+}
+function loadAll(ids){ return Promise.all(ids.map(metaLoad)); }
+
+/* ---------- chrome ---------- */
+function nav(active){
+  const b = BANK(S.bank), t = tally(b);
+  const items = [['Exams','home()',null],['Progress','progress()',null],['Error log','logView(2)',t.e],['Red flags','logView(3)',t.f]];
+  return '<nav class="links">'+items.map(([label,fn,badge],i)=>
+    '<button class="'+(i===active?'active':'')+'" onclick="'+fn+'">'+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>').join('')
+    + btn('Change specialty','changeSpecialty()','nav-change')+'</nav>';
+}
+function theme(){
+  document.documentElement.classList.toggle('dark', !!S.night);
+  document.documentElement.style.setProperty('--base', S.size+'px');
+  const t = el('theme'); if(t) t.setAttribute('aria-pressed', !!S.night);
+}
+function scale(d){ S.size = Math.max(14, Math.min(21, S.size+d)); theme(); save(); }
+function night(){ S.night = !S.night; theme(); save(); }
+
+/* ---------- home ---------- */
+function home(){
+  closePop();
+  if(expire()) return;
+  if(!S.bankSelected) return bankChooser();
+  const b = BANK(S.bank), t = tally(b), ids = paperIds(b);
+  const run = running();
+  const next = ids.find(pid => !done(pid)) || null;
+
+  let hero;
+  if(run && bankOf(run).id===b.id){
+    const s = S.p[run], left = s.start + durOf(run)*60000 - Date.now();
+    hero = '<section class="hero"><div><span class="label">In progress</span><h2>'+esc(titleOf(run))+'</h2>'
+      + '<p>'+answered(run)+' answered · <b id="timer">'+clock(left)+'</b> left</p>'
+      + btn('Resume paper'+arrow(),'openPaper(\''+run+'\')')+'</div></section>';
+  } else if(next){
+    hero = '<section class="hero"><div><span class="label">Up next</span><h2>'+esc(titleOf(next))+'</h2>'
+      + '<p>'+formatLine(next)+'</p>'
+      + btn('Start paper'+arrow(),'openPaper(\''+next+'\')')+'</div></section>';
+  } else {
+    hero = '<section class="hero"><div><span class="label">Series complete</span><h2>All papers submitted</h2>'
+      + '<p>Review your scores and revisit the questions you missed.</p>'+btn('View progress'+arrow(),'progress()')+'</div></section>';
+  }
+
+  let dir = '<section class="card"><h2>'+esc(b.name)+' directory</h2><p class="sub mb">'+esc(b.tagline)+'</p>'
+    + '<div class="directory title'+(b.groupCols.length===1?' one-paper':'')+'"><span>'+esc(b.unit)+'</span>'+b.groupCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span class="total">Total</span></div>';
+  b.groups.forEach(g=>{
+    dir += '<div class="directory'+(g.papers.length===1?' one-paper':'')+'"><b>'+esc(g.label)+'</b>';
+    g.papers.forEach(pid=>{
+      const d = done(pid), s = S.p[pid];
+      dir += btn(d ? '✓ '+score(pid)+'%' : (s ? 'Resume' : 'Start'), 'openPaper(\''+pid+'\')', d?'done':(s?'primary':''), false);
+    });
+    const both = g.papers.every(done);
+    dir += '<span class="total">'+(both ? '<b>'+(g.papers.reduce((n,pid)=>n+score(pid),0))+' / '+(g.papers.reduce((n,pid)=>n+pm(pid).count,0))+'</b>' : '—')+'</span></div>';
+  });
+  dir += '</section>';
+
+  const pct = t.total ? Math.round(t.n/t.total*100) : 0;
+  const st = b.stats || {};
+  const side = '<aside class="stack">'
+    + '<section class="card"><h3>My progress</h3><div class="line my">'+ring(pct, pct+'%')+'<div><b>'+t.n+' of '+t.total+'</b><div class="sub">Papers submitted</div></div></div>'
+    + row('Mean score', t.n ? (t.r/t.n).toFixed(1)+'%' : '—')+row('Incorrect answers', t.e)+row('Unanswered on submission', t.u)+'</section>'
+    + '<section class="card"><h3>Inside each paper</h3>'
+    + row('Syllabus topics', st.topics || (pm(ids[0]).topics||[]).length)
+    + (st.easy ? row('Easy', st.easy)+row('Moderate', st.moderate)+row('Hard', st.hard) : '')
+    + row('Questions', pm(ids[0]).count)+row('Time allowed', durOf(ids[0])+' min')
+    + btn('Exam guide','guide()','full tint mt')+'</section>'
+    + backup()+'</aside>';
+
+  setView('home', nav(0) + '<div class="home-title"><div class="intro"><h1>Connect Academy exam simulator</h1><p class="sub">Timed practice papers with answers and explanations.</p></div></div>'
+    + hero + '<div class="grid"><div class="stack">'+dir+'</div>'+side+'</div>');
+  tick();
+}
+const arrow = ()=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+
+function bankChooser(){
+  const cards = IDX.banks.map(bk=>{
+    const t = tally(bk);
+    return '<button class="bankcard select-bank-card" data-select-bank="'+esc(bk.id)+'">'
+      + '<b>'+esc(bk.name)+'</b><span>'+esc(bk.tagline)+'</span>'
+      + '<span>'+t.n+' of '+t.total+' papers submitted'+(t.n?' · mean '+(t.r/t.n).toFixed(1)+'%':'')+'</span>'
+      + '<span class="select-action">Open bank <span aria-hidden="true">→</span></span></button>';
+  }).join('');
+  setView('chooser','<section class="chooser-head"><span class="label">Exam simulator</span><h1>Choose your specialty</h1>'
+    + '<p class="sub">Select a question bank to open its mock exams, progress and study tools.</p></section>'
+    + '<div class="bankpick choose-banks">'+cards+'</div>');
+  document.querySelectorAll('[data-select-bank]').forEach(card=>{
+    card.addEventListener('click',()=>selectBank(card.dataset.selectBank));
+  });
+}
+function selectBank(id){
+  if(!BANK(id)) return;
+  S.bank=id; S.bankSelected=true; save(); home();
+}
+function changeSpecialty(){
+  S.bankSelected=false; save(); home();
+}
+
+function guide(){
+  const b = BANK(S.bank);
+  const diff = b.stats && b.stats.easy ? row('Easy', b.stats.easy)+row('Moderate', b.stats.moderate)+row('Hard', b.stats.hard) : '';
+  modal('<div class="inner"><h2>Exam guide</h2>'
+   + (b.id==='mrcog2'
+       ? '<p>Each paper is '+pm(paperIds(b)[0]).count+' questions in '+durOf(paperIds(b)[0])+' minutes: Section A is 50 single-best-answer questions with five options, Section B is 50 extended-matching questions arranged in sets. A set shows one shared option list and one to three stems; you pick one option for every stem. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
+       : '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>')
+   + '<p>The timer keeps running if you leave a paper, and the paper submits itself when time runs out. Answers and explanations appear after submission.</p>'
+   + (b.id==='mrcog2'
+       ? '<p>In Section A use <b>A–E</b> to answer; in Section B tap a letter under each stem. <b>← →</b> moves between questions and sets, and <b>F</b> flags one.</p>'
+       : '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>')
+   + '<h3 class="mb">Inside each paper</h3>'+(b.stats? row('Syllabus topics', b.stats.topics):'')+diff
+   + '<p class="sub" style="margin-top:14px">Practice material for revision. Topic labels and difficulty levels are study aids. There is no fixed pass mark here, and this simulator is not affiliated with the RCOG or the RCPCH.</p>'
+   + btn('Close','closePop()','primary full')+'</div>');
+}
+
+/* ---------- registration gate ---------- */
+function gateRequired(){ return !S.reg; }
+
+function showGate(pid, then){
+  gateFor = {pid: pid||null, then: then||null};
+  const p = pid ? pm(pid) : null;
+  modal('<div class="inner">'
+   + '<div class="gate-ar"><h2>سجّل اسمك ورقم تليفونك</h2>'
+   + '<p class="sub">قبل ما تبدأ الورقة الجديدة، اكتب اسمك ورقم تليفونك عشان نكمّل معاك.</p></div>'
+   + '<form onsubmit="return submitGate(event)" novalidate>'
+   + '<div class="field"><label for="g-name">الاسم / Name</label><input id="g-name" name="name" autocomplete="name" placeholder="اسمك بالكامل" value="'+(S.reg?esc(S.reg.name):'')+'"></div>'
+   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="+201012345678" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">اكتب رقمك بأي صيغة دولية، مثل +201012345678</div><div class="hint" dir="ltr" style="text-align:right">مصري: 010 · 011 · 012 · 015</div><div class="err" id="g-err" hidden></div></div>'
+   + (p ? '<p class="sub">Next paper: <b>'+esc(titleOf(pid))+'</b></p>' : '')
+   + '<div class="acts">'+(pid?btn('لاحقًا / Later','closePop()'):'')+btn('متابعة / Continue','','primary')+'</div>'
+   + '</form></div>');
+  const f = document.querySelector('#popup form');
+  if(f){ f.querySelector('button.primary').type = 'submit'; const i = el('g-name'); if(i) i.focus(); }
+}
+
+function normPhone(v){
+  return String(v||'').trim().replace(/[\s\-().]/g,'');   /* keep the number as typed, international form included */
+}
+
+function submitGate(ev){
+  ev.preventDefault();
+  const name = (el('g-name').value||'').trim().replace(/\s+/g,' ');
+  const phone = normPhone(el('g-phone').value);
+  const err = el('g-err');
+  if(name.length < 3){ err.hidden = false; err.textContent = 'اكتب اسمك (٣ حروف على الأقل)'; el('g-name').focus(); return false; }
+  if(!/^\+?\d{8,15}$/.test(phone)){ err.hidden = false; err.textContent = 'اكتب رقم صحيح: كود الدولة + الأرقام (٨ إلى ١٥ رقم)، مثل +201012345678'; el('g-phone').focus(); return false; }
+  const first = Object.keys(S.p)[0];
+  S.reg = {name, phone, at: Date.now(), sent: false,
+           reached: gateFor && gateFor.pid ? gateFor.pid : first,
+           papers: finishedIn(BANK(S.bank)).length};
+  save();
+  sendReg();
+  closePop();
+  const g = gateFor; gateFor = null;
+  if(g && g.then) g.then();
+  else if(g && g.pid) openPaper(g.pid);
+  else if(view === 'summary' && cur) summary(cur);
+  else home();
+  return false;
+}
+
+function sendReg(){
+  if(!S.reg || S.reg.sent) return;
+  if(!window.ENDPOINT){ S.reg.pending = true; save(); return; }
+  const body = new URLSearchParams({
+    name: S.reg.name, phone: S.reg.phone, at: new Date(S.reg.at).toISOString(),
+    reached: S.reg.reached || '', papers: String(S.reg.papers || 0),
+    bank: BANK(S.bank).name, page: location.href
+  });
+  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+    .then(()=>{ S.reg.sent = true; S.reg.pending = false; save(); })
+    .catch(()=>{ S.reg.pending = true; save(); });
+}
+
+/* ---------- per-question reports ---------- */
+function reportOpen(){
+  const pid = cur, i = pos, q = META[pid] ? META[pid].questions[i] : null;
+  if(!q) return;
+  const span = (q.emq && q.sn > 1) ? (i + 1) + '–' + (i + q.sn) : String(i + 1);
+  const seen = (S.rq || []).some(r => r.pid === pid && r.qno === i + 1);
+  modal('<div class="inner">'
+   + '<h2>بلّغ عن مشكلة في السؤال</h2>'
+   + '<p class="sub">Report a problem with this question</p>'
+   + '<p class="sub rep-ctx">' + esc(titleOf(pid)) + ' · ' + (q.emq && q.sn > 1 ? 'Questions ' : 'Question ') + span + '</p>'
+   + '<form onsubmit="return submitReport(event)">'
+   + '<div class="field"><label for="r-why">المشكلة / What is wrong?</label>'
+   + '<textarea id="r-why" rows="4" dir="auto" placeholder="اكتب المشكلة بالعربي أو الإنجليزي — مثال: الإجابة الصحيحة غلط، السؤال ناقص، الشرح مش واضح"></textarea>'
+   + '<div class="hint">مثال: answer is wrong · question is incomplete · explanation is unclear</div>'
+   + '<div class="err" id="r-err" hidden></div></div>'
+   + '<div class="acts">' + btn('إلغاء / Cancel', 'closePop()') + '<button class="primary" type="submit">إرسال / Send</button></div>'
+   + '</form>'
+   + (seen ? '<p class="sub rep-sent">سبق إنك بلّغت عن السؤال ده — تقدر تبعت تاني لو فيه حاجة تانية.</p>' : '')
+   + '</div>');
+  setTimeout(() => { const t = el('r-why'); if(t) t.focus(); }, 60);
+}
+
+function submitReport(ev){
+  ev.preventDefault();
+  const t = el('r-why'), err = el('r-err');
+  const why = (t.value || '').trim().replace(/\s+/g, ' ');
+  if(why.length < 4){ err.hidden = false; err.textContent = 'اكتب سبب البلاغ (٤ حروف على الأقل) / Please describe the problem'; t.focus(); return false; }
+  const pid = cur, i = pos, q = META[pid].questions[i];
+  const entry = {
+    pid: pid, qno: i + 1, topic: q.t || '', stem: String(q.q || '').slice(0, 300),
+    why: why.slice(0, 1000), at: new Date().toISOString(), sent: false,
+    bank: BANK(S.bank).name, paper: titleOf(pid),
+    name: (S.reg && S.reg.name) || S.cardName || '',
+    phone: (S.reg && S.reg.phone) || '',
+    lang: /[\u0600-\u06FF]/.test(why) ? 'ar' : 'en',
+    page: location.href
+  };
+  S.rq = S.rq || [];
+  S.rq.push(entry);
+  save();
+  closePop();
+  sendReport(entry);
+  modal('<div class="inner"><h2>تم إرسال البلاغ — شكرًا لك</h2><p class="sub">Report sent. Thanks — the team will check this question.</p>'
+   + btn('تمام / Close', 'closePop()', 'primary full') + '</div>');
+  return false;
+}
+
+function sendReport(r){
+  if(!window.ENDPOINT || !r || r.sent) return;
+  const body = new URLSearchParams({
+    type: 'report', name: r.name, phone: r.phone, bank: r.bank, paper: r.paper,
+    pid: r.pid, qno: String(r.qno), topic: r.topic, stem: r.stem,
+    reason: r.why, lang: r.lang, at: r.at, page: r.page
+  });
+  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+    .then(() => { r.sent = true; save(); })
+    .catch(() => {});
+}
+
+function flushReports(){
+  if(!window.ENDPOINT || !S.rq) return;
+  S.rq.filter(r => !r.sent).forEach(sendReport);
+}
+window.addEventListener('online', flushReports);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) flushReports(); });
+
+/* ---------- opening and running a paper ---------- */
+function openPaper(pid, redo=false){
+  if(done(pid) && !redo){ loadAll([pid]).then(()=>summary(pid)).catch(()=>{}); return; }
+  if(S.p[pid] && !S.p[pid].end){ cur = pid; return loadAll([pid]).then(()=>exam()).catch(()=>{}); }
+  if(gateRequired()) return showGate(pid);
+  const run = running();
+  if(run) return modal('<div class="inner"><h2>Another paper is in progress</h2><p>Finish '+esc(titleOf(run))+' before starting a new paper. Its timer is still running.</p>'
+    + '<div class="acts">'+btn('Close','closePop()')+btn('Resume','closePop();openPaper(\''+run+'\')','primary')+'</div></div>');
+  const b = bankOf(pid), n = pm(pid).count;
+  modal('<div class="inner"><span class="label">'+esc(b.name)+'</span><h2>'+esc(titleOf(pid))+'</h2>'
+   + '<p>'+formatLine(pid)+'</p>'
+   + '<p>The timer runs continuously, including while the page is closed. At zero, your saved answers are submitted automatically.</p>'
+   + (redo ? '<p class="note">Retaking replaces your answers and flags for this paper. Your previous score stays in your history.</p>' : '')
+   + '<div class="acts">'+btn('Cancel','closePop()')+btn('Begin paper','start(\''+pid+'\')','primary')+'</div></div>');
+}
+
+function start(pid){
+  closePop();
+  if(running()) return home();
+  loadAll([pid]).then(()=>{
+    cur = pid; pos = 0;
+    S.p[pid] = {a: new Array(pm(pid).count).fill(-1), f: new Array(pm(pid).count).fill(false), at:0, start: Date.now(), end:0};
+    save(); exam();
+  }).catch(()=>{});
+}
+
+function expire(){
+  const run = running();
+  if(run && S.p[run].start + durOf(run)*60000 <= Date.now()){ finish(run, true); return true; }
+  return false;
+}
+
+function tick(){
+  if(expire()) return;
+  const run = running(), t = el('timer');
+  if(run && t){
+    const left = S.p[run].start + durOf(run)*60000 - Date.now();
+    t.textContent = clock(left);
+    const c = t.closest('.clock'); if(c) c.classList.toggle('late', left < 600000);
+  }
+}
+
+function finish(pid, auto=false){
+  if(done(pid) || !S.p[pid]) return;
+  closePop();
+  const s = S.p[pid];
+  s.end = Math.min(Date.now(), s.start + durOf(pid)*60000);
+  s.auto = auto || s.end >= s.start + durOf(pid)*60000;
+  S.hist.push({p: pid, at: s.end, score: score(pid), spent: s.end - s.start, n: pm(pid).count});
+  save();
+  sendResult(pid);
+  loadAll([pid]).then(()=>summary(pid));
+}
+
+function confirmEnd(){
+  if(expire()) return;
+  const n = pm(cur).count, a = answered(cur), f = flagged(cur);
+  modal('<div class="inner"><h2>Submit this paper?</h2><p class="sub">'+esc(titleOf(cur))+'</p>'
+   + row('Answered', a+' / '+n)+row('Unanswered', n-a)+row('Flagged', f)
+   + '<p class="mt">Once submitted, your answers are final. Unanswered questions score zero.</p>'
+   + '<div class="acts">'+btn('Keep working','closePop()')+btn('Submit paper','finish(\''+cur+'\')','primary')+'</div></div>');
+}
+
+/* ---------- exam screen ---------- */
+function media(q){
+  if(q.tab){
+    return '<table class="tbl">'+q.tab.map((r,i)=>'<tr>'+r.map(c=> (i===0 ? '<th>'+txt(c)+'</th>' : '<td>'+txt(c)+'</td>')).join('')+'</tr>').join('')+'</table>';
+  }
+  if(q.fig) return '<img class="fig" src="figures/'+encodeURIComponent(q.fig)+'" alt="Figure for this question" loading="lazy">';
+  if(q.hasImageMissing) return '<div class="fig missing">This question in the original bank shows a figure that is not included in this bank. Answer from the text.</div>';
+  return '';
+}
+
+function stem(q, a, review){
+  const opts = q.o.map((opt,k)=>{
+    let cls = review ? (k===q.a ? 'right' : (k===a ? 'wrong' : '')) : (k===a ? 'picked' : '');
+    const tag = review ? 'div' : 'button';
+    const attrs = review ? '' : ' aria-pressed="'+(k===a)+'" onclick="choose('+k+')"';
+    return '<'+tag+' class="option '+cls+'"'+attrs+'><span class="letter">'+AB[k]+'</span><div>'+txt(opt)+'</div>'
+      + (review && k===q.a ? '<b class="end">✓</b>' : '')+'</'+tag+'>';
+  }).join('');
+  return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+'<div class="options" role="group">'+opts+'</div>';
+}
+
+/* ---------- EMQ sets: one shared option list, one to three stems ---------- */
+function setStart(i){ const qs = META[cur].questions; return (qs[i] && qs[i].emq) ? i - (qs[i].si||0) : i; }
+function setLen(i){ const qs = META[cur].questions, st = setStart(i); return (qs[st] && qs[st].emq) ? (qs[st].sn||1) : 1; }
+function setAnswered(i){
+  const s = S.p[cur], st = setStart(i), n = setLen(i);
+  for(let j=0;j<n;j++){ if(s.a[st+j] >= 0) return true; }
+  return false;
+}
+function pick(i, k){ if(expire() || view!=='exam') return; S.p[cur].a[i] = k; save(); exam(); }
+function clearSet(i){
+  if(expire()) return;
+  const s = S.p[cur], st = setStart(i), n = setLen(i);
+  for(let j=0;j<n;j++) s.a[st+j] = -1;
+  save(); exam();
+}
+
+function emqHead(q0, n){
+  return '<div class="emqhead"><span class="pill">EMQ · shared option list</span><span class="sub">'+esc(q0.t||'')+'</span></div>'
+    + '<p class="emqlead">'+(n>1
+        ? 'Choose one option for each of the '+n+' stems below. The same list applies to all of them.'
+        : 'Choose one option from the list for the stem below.')+'</p>';
+}
+
+function emqExam(i){
+  const qs = META[cur].questions, s = S.p[cur], st = setStart(i), n = setLen(i), q0 = qs[st];
+  const opts = q0.o.map((o,k)=>'<li class="emqopt"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div></li>').join('');
+  const stems = qs.slice(st, st+n).map((q,j)=>{
+    const ii = st+j, a = s.a[ii];
+    const picks = q0.o.map((o,k)=>'<button class="pick'+(k===a?' on':'')+'" aria-pressed="'+(k===a)+'" aria-label="Stem '+(j+1)+', option '+LET[k]+'" onclick="pick('+ii+','+k+')">'+LET[k]+'</button>').join('');
+    return '<div class="emqstem'+(a>=0?' done':'')+'"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + media(q)
+      + '<div class="picks" role="group" aria-label="Answer for stem '+(j+1)+'">'+picks+'</div></div>';
+  }).join('');
+  return '<div class="emq">'+emqHead(q0, n)+'<ol class="emqlist">'+opts+'</ol>'+stems+'</div>';
+}
+
+function emqReview(i){
+  const qs = META[cur].questions, s = S.p[cur], st = setStart(i), n = setLen(i), q0 = qs[st];
+  const used = {}; qs.slice(st, st+n).forEach(q=>{ used[q.a] = (used[q.a]||0)+1; });
+  const opts = q0.o.map((o,k)=>'<li class="emqopt'+(used[k]?' right':'')+'"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div>'+(used[k]?'<b class="end">✓</b>':'')+'</li>').join('');
+  let right = 0;
+  const stems = qs.slice(st, st+n).map((q,j)=>{
+    const ii = st+j, a = s.a[ii], ok = q.a === a; if(ok) right++;
+    const marks = q0.o.map((o,k)=>{
+      let cls = ''; if(k===q.a) cls = 'right'; else if(k===a) cls = 'wrong';
+      return '<span class="pick mark '+cls+'">'+LET[k]+'</span>';
+    }).join('');
+    return '<div class="emqstem"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
+      + media(q)
+      + '<div class="picks">'+marks+'</div>'
+      + '<div class="verdict '+(ok?'good':'bad')+'">'+(ok ? 'Correct' : 'Your answer: '+(a<0?'none':LET[a]+') '+txt(q0.o[a])))+' · correct: '+LET[q.a]+') '+txt(q0.o[q.a])+'</div></div>';
+  }).join('');
+  const ex = q0.xh ? '<div class="exhtml">'+q0.xh+'</div>' : (q0.x ? '<p>'+txt(q0.x)+'</p>' : '');
+  return '<div class="emq">'+emqHead(q0, n)+'<div class="emqscore"><b>'+right+' / '+n+'</b> stems correct</div>'
+    + '<ol class="emqlist">'+opts+'</ol>'+stems
+    + (ex ? '<div class="explain"><div class="verdict">Explanation for this set</div>'+ex+'</div>' : '')+'</div>';
+}
+
+function mapHTML(rev){
+  const s = S.p[cur], n = pm(cur).count;
+  return '<h3>Question navigator</h3><p class="sub mb">'+answered(cur)+' answered · '+(n-answered(cur))+' blank · '+flagged(cur)+' flagged</p>'
+   + '<div class="qgrid">'+s.a.map((a,i)=>{
+      let cls = rev ? (a===META[cur].questions[i].a ? 'done' : a>=0 ? 'fail' : 'blank') : (a>=0 ? 'filled' : '');
+      if(s.f[i]) cls += ' marked';
+      if(!rev && pos===i) cls += ' current';
+      const label = rev ? (a===META[cur].questions[i].a ? 'correct' : a<0 ? 'blank' : 'incorrect') : (a>=0 ? 'answered' : 'blank');
+      const fn = rev ? 'reviewPaper(\''+cur+'\',\'all\',-1,'+i+')' : 'go('+i+')';
+      return '<button class="'+cls+'" aria-label="Question '+(i+1)+', '+label+'" onclick="'+fn+'">'+(i+1)+'</button>';
+    }).join('')+'</div>'
+   + '<p class="sub mt">'+(rev ? 'Green marks correct answers, red marks errors.' : 'Gold corners mark flagged questions.')+'</p>'
+   + (rev ? '' : '<div class="acts mt">'+btn('Next blank','seek(false)','tint mini',answered(cur)===n)+btn('Next flagged','seek(true)','tint mini',!flagged(cur))+'</div>');
+}
+
+function showMap(){ modal('<div class="inner">'+mapHTML(view==='review')+btn('Close','closePop()','full mt')+'</div>'); }
+
+function exam(){
+  if(expire()) return;
+  const b = bankOf(cur), n = pm(cur).count, s = S.p[cur], qs = META[cur].questions;
+  pos = setStart(pos);                       /* a set always opens on its first stem */
+  const q = qs[pos], a = s.a[pos], span = q.emq ? (q.sn||1) : 1;
+  s.at = pos; save();
+  const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
+    + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
+    + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
+  const counter = (q.emq && span > 1)
+    ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
+    : '<b>Question '+(pos+1)+'</b> of '+n;
+  const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
+    + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
+    + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
+    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
+    + (q.emq ? emqExam(pos) : stem(q, a, false))
+    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
+    + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
+    + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
+    + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
+  const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
+    + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
+  setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
+  tick();
+}
+
+function go(i){ const n = pm(cur).count; if(i>=0 && i<n){ closePop(); pos = i; exam(); } }
+function seek(flag){ const n = pm(cur).count, s = S.p[cur]; for(let j=1;j<=n;j++){ const i=(pos+j)%n; if(flag ? s.f[i] : s.a[i]<0) return go(i); } }
+function choose(a){ if(expire() || view!=='exam') return; S.p[cur].a[pos] = a; save(); exam(); }
+function toggleFlag(){
+  if(expire()) return;
+  const s = S.p[cur]; s.f[pos] = !s.f[pos]; save();
+  if(view==='exam') exam(); else drawReview(false);
+}
+function exitExam(){
+  modal('<div class="inner"><h2>Return to the directory?</h2><p>Your answers are saved. The timer keeps running and the paper submits itself when time runs out.</p>'
+   + '<div class="acts">'+btn('Stay here','closePop()')+btn('Return to directory','closePop();home()','primary')+'</div></div>');
+}
+
+/* ---------- results ---------- */
+function accuracy(ids, fn){
+  const b = BANK(S.bank), topics = [];
+  ids.forEach(pid => (META[pid]?META[pid].topics:pm(pid).topics||[]).forEach(t=>{ if(!topics.includes(t)) topics.push(t); }));
+  const rows = topics.map(t=>{
+    let n=0, r=0;
+    ids.forEach(pid=>{
+      const qs = META[pid] ? META[pid].questions : [];
+      qs.forEach((q,i)=>{ if(q.t===t){ n++; if(S.p[pid] && q.a===S.p[pid].a[i]) r++; } });
+    });
+    return {t, n, r};
+  }).filter(x=>x.n).sort((a,b2)=> a.r/a.n - b2.r/b2.n);
+  return '<section class="card"><h2>Performance by topic</h2><p class="sub mb">Select a topic to review its questions. Blanks count as wrong.</p>'
+   + rows.map(({t,n,r})=>btn('<span>'+txt(t)+'</span>'+track(r/n*100)+'<b>'+r+'/'+n+'</b>', fn(t), 'topicrow')).join('')+'</section>';
+}
+
+/* ---------- fellowship ad on the result screen ---------- */
+const FELLOW_VIDEO = {
+  'mrcp1': 'https://youtu.be/ercqTGoG9aI?t=34',
+  'mrcpch': 'https://youtu.be/KW5lRXLs2l8?t=23',
+  'mrcog': 'https://youtu.be/r8HxYWfTXqw?t=14',
+  'mrcog2': 'https://youtu.be/Yzb7pmgdXSE',
+  'mrcem': 'https://youtu.be/4sjUyq-AIRU?t=17',
+  'frca-primary': 'https://youtu.be/HGFkQ-95MxE?t=18',
+  'frca-mcai': 'https://youtu.be/HGFkQ-95MxE?t=18'
+};
+const WHATSAPP_NUMBER = '971522310644';
+const CONNECT_FACEBOOK = 'https://www.facebook.com/Connectacademy1/';
+
+function whatsappURL(pid){
+  const b = bankOf(pid);
+  const msg = 'From Mock Website — ' + b.name;
+  return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+}
+
+function trackClick(which, pid, url){
+  if(!window.ENDPOINT) return;
+  const b = bankOf(pid);
+  const body = new URLSearchParams({
+    type: 'click',
+    name: (S.reg && S.reg.name) || S.cardName || '',
+    phone: (S.reg && S.reg.phone) || '',
+    bank: b ? b.name : '', paper: titleOf(pid), pid: pid,
+    button: which, page: location.href, target: String(url || '').slice(0, 300),
+    at: new Date().toISOString()
+  });
+  try{
+    fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body}).catch(()=>{});
+  }catch(e){}
+}
+
+function fellowAd(pid){
+  const b = bankOf(pid), vid = FELLOW_VIDEO[b.id], wa = whatsappURL(pid);
+  const play = '<svg class="fellow-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".18"/><path d="M9.6 7.8v8.4l7.2-4.2-7.2-4.2Z" fill="currentColor"/></svg>';
+  return '<section class="fellow-ad" lang="ar" dir="rtl" aria-label="الزمالة مع Connect Academy">'
+   + '<p class="fellow-head">كل سؤال غلط هنا فرصة تصلح قبل الامتحان — Connect Academy معاك من أول خطوة.</p>'
+   + '<div class="fellow-actions">'
+   + (vid ? '<a class="fellow-btn video" href="' + vid + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'video\',\'' + pid + '\',this.href)">'
+        + play + '<span class="fellow-txt"><b>طريقك للنجاح يبدأ من هنا</b><small>فيديو قصير عن التخصص</small></span></a>' : '')
+   + '<a class="fellow-btn wa" href="' + wa + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'whatsapp\',\'' + pid + '\',this.href)">'
+   + '<span class="fellow-txt"><b>ابدأ الآن</b><small>طريق الزمالة</small></span></a>'
+   + '</div>'
+   + '<a class="fellow-follow" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">تابعنا لكل جديد</a>'
+   + '</section>';
+}
+
+
+function summary(pid){
+  closePop(); cur = pid;
+  const b = bankOf(pid), s = S.p[pid], n = pm(pid).count, v = score(pid);
+  const grp = b.groups.find(g=>g.papers.includes(pid)) || {papers:[pid]};
+  const other = grp.papers.find(p=>p!==pid);
+  const both = grp.papers.every(done);
+  const tot = both ? grp.papers.reduce((x,p)=>x+score(p),0) : 0;
+  const totN = grp.papers.reduce((x,p)=>x+pm(p).count,0);
+
+  const head = '<div class="intro row" style="justify-content:space-between"><div><span class="label">'+(s.auto?'Time expired · auto-submitted':'Paper submitted')+'</span><h1>'+esc(titleOf(pid))+'</h1></div>'
+    + btn('Retake paper','openPaper(\''+pid+'\',true)')+'</div>';
+
+  const main = '<section class="card"><div class="line mb">'+ring(Math.round(v/n*100), Math.round(v/n*100)+'%')
+    + '<div><h2 style="margin-bottom:2px">'+v+' / '+n+'</h2><p class="sub">Time used '+clock(s.end-s.start)+'</p></div></div>'
+    + row('Correct', v)+row('Incorrect', answered(pid)-v)+row('Unanswered', n-answered(pid))+row('Flagged', flagged(pid))
+    + '<div class="acts mt">'+btn('Review all','reviewPaper(\''+pid+'\')','primary')
+    + btn('Errors & blanks','reviewPaper(\''+pid+'\',\'miss\')','',v===n)
+    + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
+    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + fellowAd(pid);
+
+  const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
+    + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
+    + '<div class="mt">'+track((grp.papers.reduce((x,p)=>x+(done(p)?score(p):0),0))/totN*100)+'</div>'
+    + '<div class="mt">'+grp.papers.map(p=>row(pm(p).paper || pm(p).exam, done(p) ? score(p)+' / '+pm(p).count : 'Pending')).join('')+'</div>'
+    + (other ? btn((both?'View ':(S.p[other]?'Resume ':'Start '))+ (pm(other).paper||pm(other).exam) +' '+arrow(), 'openPaper(\''+other+'\')','full mt '+(both?'tint':'primary')) : '')
+    + '</section>';
+
+  const aside = '<aside class="stack">'+combined+btn('← Exam directory','home()')+backup()+'</aside>';
+  setView('summary', nav(0)+head+'<div class="grid"><div class="stack">'+main+accuracy([pid], t=>"reviewPaper('"+pid+"','all',"+JSON.stringify(t)+")")+'</div>'+aside+'</div>');
+}
+
+/* ---------- review ---------- */
+function reviewPaper(pid, f='all', t=-1, at=0){
+  closePop(); kind='paper'; cur=pid; filter=f; topic=t;
+  loadAll([pid]).then(()=>refresh(at));
+}
+function logView(k, t=-1){
+  closePop();
+  const b = BANK(S.bank), ids = finishedIn(b);
+  kind = ['series','errors','flags'][k-1] || 'errors';
+  filter = k===2 ? 'wrong' : k===3 ? 'flags' : 'all';
+  topic = t;
+  if(!ids.length) return setView('review', nav(k)+'<section class="card"><h3>Nothing submitted yet</h3><p class="sub mt">Submit a paper and its answers appear here.</p>'+btn('Choose a paper','home()','mt')+'</section>');
+  loadAll(ids).then(()=>refresh());
+}
+function refresh(at=0){
+  const b = BANK(S.bank);
+  const ids = kind==='paper' ? [cur] : finishedIn(b);
+  const hit = (q, a, f) => {
+    const ok = q.a === a;
+    if(topic!==-1 && topic!==q.t) return false;
+    return filter==='all' || filter==='wrong' && a>=0 && !ok || filter==='miss' && !ok || filter==='blank' && a<0
+        || filter==='flags' && f || filter==='correct' && ok;
+  };
+  list = [];
+  ids.forEach(pid=>{
+    const qs = META[pid] ? META[pid].questions : [];
+    const s = S.p[pid]; if(!s) return;
+    qs.forEach((q,i)=>{
+      if(q.emq && q.si>0) return;                     /* an EMQ set is one screen */
+      const n = q.emq ? (q.sn||1) : 1;
+      let keep = false;
+      for(let j=0;j<n && !keep;j++) keep = hit(qs[i+j], s.a[i+j], s.f[i+j]);
+      if(keep) list.push([pid,i]);
+    });
+  });
+  cursor = Math.min(at, Math.max(0, list.length-1));
+  drawReview();
+}
+function move(n){ if(n>=0 && n<list.length){ cursor=n; drawReview(); } }
+
+function explainHTML(q, ok, a){
+  if(q.xh){
+    return '<div class="explain"><div class="verdict '+(ok?'good':'bad')+'">'
+      + (ok ? 'Correct' : a<0 ? 'Unanswered' : 'Your answer: '+AB[a])
+      + '</div><div class="sub" style="margin-bottom:6px">Best answer: <b>'+AB[q.a]+') '+txt(q.o[q.a])+'</b></div>'
+      + '<div class="exhtml">'+q.xh+'</div></div>'
+      + (q.s ? '<details class="summary"><summary>Topic summary · learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
+  }
+  const lines = String(q.x||'').split('\n');
+  const body = lines.map(line=>{
+    const m = /^([A-E])\)\s/.test(line.trim());
+    const corr = /-\s*CORRECT\s*$/.test(line.trim());
+    if(corr) return '<span class="corr">'+txt(line)+'</span>';
+    return txt(line);
+  }).join('\n');
+  return '<div class="explain"><div class="verdict '+(ok?'good':'bad')+'">'
+    + (ok ? 'Correct' : a<0 ? 'Unanswered' : 'Your answer: '+AB[a])
+    + '</div><div class="sub" style="margin-bottom:6px">Best answer: <b>'+AB[q.a]+') '+txt(q.o[q.a])+'</b></div>'
+    + '<p>'+body+'</p></div>'
+    + (q.s ? '<details class="summary"><summary>Topic summary · learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
+}
+
+function drawReview(reset=true){
+  const local = kind==='paper', b = BANK(S.bank);
+  const tab = kind==='errors' ? 2 : kind==='flags' ? 3 : 1;
+  let top = local
+    ? '<div class="row mb mt" style="justify-content:space-between">'+btn('← Results','summary(\''+cur+'\')')+'<b>'+esc(titleOf(cur))+'</b>'+btn('Map','showMap()')+'</div>'
+    : nav(tab)+'<h2 class="mb">'+(tab===2?'Error log':tab===3?'Red flags':'All submitted papers')+'</h2>';
+
+  const fopts = tab===2 ? {wrong:'Incorrect', blank:'Unanswered', miss:'Errors & blanks'}
+    : {all:'All questions', miss:'Errors & blanks', wrong:'Incorrect', blank:'Unanswered', flags:'Flagged', correct:'Correct'};
+  const allTopics = [];
+  (local ? [cur] : finishedIn(b)).forEach(pid => (META[pid]?META[pid].topics:[]).forEach(t=>{ if(!allTopics.includes(t)) allTopics.push(t); }));
+  top += '<div class="reviewfilter">'
+    + (tab===3 ? '' : '<select aria-label="Filter" onchange="filter=this.value;refresh()">'+Object.entries(fopts).map(([k,t])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')
+    + '<select aria-label="Topic" onchange="topic=this.value;refresh()"><option value="-1">All topics</option>'+allTopics.map(t=>'<option value="'+esc(t)+'" '+(topic===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+    + '<small class="sub">'+(list.length ? (cursor+1)+' of ' : '')+list.length+' questions</small></div>';
+
+  if(!list.length){
+    return setView('review', top+'<section class="card"><h3>No matching questions</h3><p class="sub mt">Adjust the filters, or submit a paper first.</p>'+btn('Exam directory','home()','mt')+'</section>');
+  }
+
+  const [pid, i] = list[cursor];
+  const q = META[pid].questions[i], s = S.p[pid], a = s.a[i], ok = q.a===a;
+  cur = pid; pos = i;
+  const body = '<div class="grid"><section class="card">'
+    + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? '–'+(i+q.sn) : '')+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
+    + btn((s.f[i]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
+    + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
+    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
+    + (q.emq ? emqReview(i) : stem(q, a, true) + explainHTML(q, ok, a))
+    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
+    + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
+    + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
+    + btn('Next '+arrow(),'move('+(cursor+1)+')','primary',cursor+1===list.length)+'</div></section>'
+    + '<aside class="stack exammap"><section class="card">'+(local ? mapHTML(true)
+      : '<h3>Review</h3><p class="sub my">'+(cursor+1)+' of '+list.length+' questions</p>'+track(100*(cursor+1)/list.length)
+        + btn('Open paper results',"summary('"+pid+"')",'full mt'))+'</section></aside></div>';
+  setView('review', top+body, reset);
+}
+
+/* ---------- progress ---------- */
+function progress(){
+  closePop();
+  const b = BANK(S.bank), t = tally(b), ids = finishedIn(b);
+  let main;
+  if(!ids.length){
+    main = '<section class="card"><h2>No papers submitted yet</h2><p class="sub my">Your scores and topic breakdown appear here once you submit a paper.</p>'+btn('Choose a paper','home()','primary')+'</section>';
+  } else {
+    main = accuracy(ids, t=>'logView(1,'+JSON.stringify(t)+')');
+  }
+  if(S.hist.length){
+    main += '<section class="card"><h2 class="mb">Attempt history</h2>'
+      + S.hist.slice().reverse().slice(0,20).map(h=>'<div class="history"><span>'+esc(titleOf(h.p))+'<br><small>'+new Date(h.at).toLocaleString('en-GB')+'</small></span><small>'+clock(h.spent)+'</small><b>'+Math.round(h.score/(h.n||pm(h.p).count)*100)+'%</b></div>').join('')
+      + '</section>';
+  }
+  const reg = S.reg
+    ? '<section class="card"><h3>Your details</h3>'+row('Name', esc(S.reg.name))+row('Phone', esc(S.reg.phone))+row('Saved', S.reg.sent ? '✓ sent' : (S.reg.pending ? 'waiting' : '—'))+'</section>'
+    : '<section class="card"><h3>Your details</h3><p class="sub">Not registered yet. You will be asked for your name and phone before your first paper.</p>'+btn('Register now','showGate()','full tint mt')+'</section>';
+  const aside = '<aside class="stack"><div class="card"><h3 class="mb">Latest attempts</h3>'
+    + row('Papers', t.n+' / '+t.total)+row('Mean score', t.n?(t.r/t.n).toFixed(1)+'%':'—')
+    + row('Correct', t.r)+row('Incorrect', t.e)+row('Unanswered', t.u)+'</div>'+reg+backup()+'</aside>';
+  setView('progress', nav(1)+'<h1 class="mb">Progress</h1><div class="grid"><div class="stack">'+main+'</div>'+aside+'</div>');
+}
+
+/* ---------- backup ---------- */
+function backup(){
+  return '<section class="card"><h3>Backup</h3><p class="sub">Progress is saved in this browser. Export it before switching device or clearing browser data.</p>'
+   + '<div class="acts mt">'+btn('Export','exportS()','mini')+'<label class="btn mini">Import<input type="file" accept=".json" hidden onchange="importS(this)"></label></div></section>';
+}
+function exportS(){
+  const blob = new Blob([JSON.stringify({key:KEY, S:S}, null, 0)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'connect-exam-progress.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+let pendingImport = null;
+function importS(input){
+  const f = input.files[0]; input.value = '';
+  if(!f) return;
+  f.text().then(t=>{
+    try{
+      const b = JSON.parse(t);
+      if(b.key !== KEY || !b.S || !b.S.p) throw 0;
+      pendingImport = b.S;
+      modal('<div class="inner"><h2>Restore this backup?</h2><p>It replaces the answers, flags and history saved in this browser.</p>'
+       + '<div class="acts">'+btn('Cancel','closePop()')+btn('Restore','restore()','primary')+'</div></div>');
+    }catch(e){
+      modal('<div class="inner"><h2>Cannot read this file</h2><p>Use a backup exported from this simulator.</p>'+btn('Close','closePop()','primary full')+'</div>');
+    }
+  });
+}
+function restore(){ S = Object.assign(fresh(), pendingImport); pendingImport = null; theme(); save(); closePop(); home(); }
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', e=>{
+  const p = el('popup');
+  if((p && p.open) || e.ctrlKey || e.altKey || e.metaKey) return;
+  const tag = (e.target.tagName||'').toUpperCase();
+  if(tag==='SELECT' || tag==='INPUT' || tag==='TEXTAREA') return;
+  const k = e.key.toUpperCase();
+  if(view==='exam'){
+    if(k==='ARROWRIGHT') go(pos+1);
+    else if(k==='ARROWLEFT') go(pos-1);
+    else if(k==='F') toggleFlag();
+    else if(k.length===1 && AB.includes(k) && !META[cur].questions[setStart(pos)].emq) choose(AB.indexOf(k));
+  } else if(view==='review' && list.length){
+    if(k==='ARROWRIGHT') move(cursor+1);
+    else if(k==='ARROWLEFT') move(cursor-1);
+    else if(k==='F') toggleFlag();
+  }
+});
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick(); });
+
+/* ---------- boot ---------- */
+function boot(){
+  theme();
+  fetch('../data/index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
+    IDX = idx;
+    if(!IDX.banks.some(b=>b.id===S.bank)){ S.bank = IDX.banks[0].id; S.bankSelected = false; save(); }
+    if(S.reg && !S.reg.sent) sendReg();
+    flushReports();
+    return loadAll(Object.keys(S.p)).catch(()=>{});
+  }).then(()=>{
+    if(!expire()) home();
+  }).catch(()=>{
+    el('app').innerHTML = '<section class="card" style="margin-top:30px"><h3>Could not load the exam bank</h3><p class="sub">Check your connection and reload the page.</p></section>';
+  });
+  setInterval(tick, 500);
+}
+boot();
