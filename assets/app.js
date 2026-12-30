@@ -76,7 +76,8 @@ function metaLoad(pid){
   pendingPid = pid;
   const reg = S.reg || {};
   const q = '?cmd=paper&pid='+encodeURIComponent(pid)
-    + '&name='+encodeURIComponent(reg.name||'')+'&phone='+encodeURIComponent(reg.phone||'');
+    + '&name='+encodeURIComponent(reg.name||'')+'&phone='+encodeURIComponent(reg.phone||'')
+    + '&token='+encodeURIComponent(reg.token||'');
   const t0 = performance.now();
   return fetch(ENDPOINT + q, {cache:'no-store'}).then(r=>r.text()).then(async txt=>{
     let box; try{ box = JSON.parse(txt); }catch(e){ throw {code:'server'}; }
@@ -99,9 +100,11 @@ var pendingPid = null;
 
 /* a clear message instead of an empty screen when the paper cannot be loaded */
 function paperFail(pid, code){
+  if(code === 'token'){ S.reg = null; save(); }   /* the row's token changed: ask for name + phone again */
   const AR = {
     auth: 'اسمك أو رقم تليفونك مش مسجل عندنا. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم في فورم التسجيل، وبعدها افتح الورقة.',
-    rate: 'فتحت الورقة كذا مرة في وقت قصير. استنى دقيقة وجرب تاني.',
+    rate: 'وصلت للحد الأقصى لعدد الأوراق. جرب تاني بكرة.',
+    token: 'الجلسة محتاجة تحديث. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم قبل كده.',
     missing: 'الورقة دي مش متاحة دلوقتي. جرب ورقة تانية أو كلمنا.',
     browser: 'المتصفح قديم شوية ومش عارف يفتح الورقة. حدّث المتصفح أو افتح الموقع من كروم أو سفاري.',
     pid: 'حصل خطأ في اسم الورقة. ارجع للقائمة وجرب تاني.',
@@ -109,7 +112,8 @@ function paperFail(pid, code){
   };
   const EN = {
     auth: 'Your name or phone is not on the registration list. Register again with the same name and phone you used in the sign-up form, then open the paper.',
-    rate: 'Too many attempts in a short time. Wait a minute and try again.',
+    rate: 'You have reached the paper limit. Please try again tomorrow.',
+    token: 'Your session needs a refresh. Register again with the same name and phone you used before.',
     missing: 'This paper is not available right now. Try another paper or contact us.',
     browser: 'This browser is too old to open the paper. Please update it or use Chrome or Safari.',
     pid: 'There was a problem with the paper name. Go back to the list and try again.',
@@ -295,8 +299,9 @@ function sendReg(){
     reached: S.reg.reached || '', papers: String(S.reg.papers || 0),
     bank: BANK(S.bank).name, page: location.href
   });
-  fetch(window.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
-    .then(()=>{ S.reg.sent = true; S.reg.pending = false; save(); })
+  fetch(window.ENDPOINT, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body: body})
+    .then(r=>r.json())
+    .then(j=>{ if(j && j.token) S.reg.token = j.token; S.reg.sent = true; S.reg.pending = false; save(); })
     .catch(()=>{ S.reg.pending = true; save(); });
 }
 
