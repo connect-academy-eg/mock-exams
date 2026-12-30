@@ -73,7 +73,62 @@ function tally(b){
 }
 function metaLoad(pid){
   if(META[pid]) return Promise.resolve(META[pid]);
-  return fetch('data/'+pid+'.json').then(r=>r.json()).then(m=>{ META[pid]=m; return m; });
+  pendingPid = pid;
+  const reg = S.reg || {};
+  const q = '?cmd=paper&pid='+encodeURIComponent(pid)
+    + '&name='+encodeURIComponent(reg.name||'')+'&phone='+encodeURIComponent(reg.phone||'');
+  const t0 = performance.now();
+  return fetch(ENDPOINT + q, {cache:'no-store'}).then(r=>r.text()).then(async txt=>{
+    let box; try{ box = JSON.parse(txt); }catch(e){ throw {code:'server'}; }
+    if(!box.ok) throw {code: box.error || 'server'};
+    const bin = Uint8Array.from(atob(box.data), c=>c.charCodeAt(0));
+    let json;
+    if(box.enc === 'gzip'){
+      if(typeof DecompressionStream === 'undefined') throw {code:'browser'};
+      const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+      json = await new Response(stream).text();
+    } else {
+      json = new TextDecoder().decode(bin);
+    }
+    const m = JSON.parse(json);
+    m.__ms = Math.round(performance.now()-t0);
+    META[pid]=m; pendingPid=null; return m;
+  }).catch(err=>{ paperFail(pid, (err && err.code) || 'server'); throw err; });
+}
+var pendingPid = null;
+
+/* a clear message instead of an empty screen when the paper cannot be loaded */
+function paperFail(pid, code){
+  const AR = {
+    auth: 'اسمك أو رقم تليفونك مش مسجل عندنا. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم في فورم التسجيل، وبعدها افتح الورقة.',
+    rate: 'فتحت الورقة كذا مرة في وقت قصير. استنى دقيقة وجرب تاني.',
+    missing: 'الورقة دي مش متاحة دلوقتي. جرب ورقة تانية أو كلمنا.',
+    browser: 'المتصفح قديم شوية ومش عارف يفتح الورقة. حدّث المتصفح أو افتح الموقع من كروم أو سفاري.',
+    pid: 'حصل خطأ في اسم الورقة. ارجع للقائمة وجرب تاني.',
+    server: 'السيرفر مش رادّ دلوقتي. الورقة مش ضايعة، جرب تاني بعد لحظات.'
+  };
+  const EN = {
+    auth: 'Your name or phone is not on the registration list. Register again with the same name and phone you used in the sign-up form, then open the paper.',
+    rate: 'Too many attempts in a short time. Wait a minute and try again.',
+    missing: 'This paper is not available right now. Try another paper or contact us.',
+    browser: 'This browser is too old to open the paper. Please update it or use Chrome or Safari.',
+    pid: 'There was a problem with the paper name. Go back to the list and try again.',
+    server: 'The server is not responding right now. Nothing is lost, try again in a moment.'
+  };
+  const ar = AR[code] || AR.server, en = EN[code] || EN.server;
+  el('app').innerHTML = '<section class="card" style="margin-top:26px">'
+    + '<h3>تعذر تحميل الورقة · Could not load the paper</h3>'
+    + '<p class="sub" dir="rtl">'+ar+'</p>'
+    + '<p class="sub" dir="ltr">'+en+'</p>'
+    + '<div class="acts mt">'+btn('إعادة المحاولة · Retry','retryPaper()','primary')
+    + btn('الرجوع للقائمة · Back to list','home()','quiet')+'</div></section>';
+}
+
+function retryPaper(){
+  const pid = pendingPid || cur;
+  if(!pid) return home();
+  el('app').innerHTML = '<div class="loading">Loading paper…</div>';
+  loadAll([pid]).then(()=>openPaper(pid)).catch(()=>{});
 }
 function loadAll(ids){ return Promise.all(ids.map(metaLoad)); }
 
@@ -313,8 +368,8 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) flush
 
 /* ---------- opening and running a paper ---------- */
 function openPaper(pid, redo=false){
-  if(done(pid) && !redo){ loadAll([pid]).then(()=>summary(pid)); return; }
-  if(S.p[pid] && !S.p[pid].end){ cur = pid; return loadAll([pid]).then(()=>exam()); }
+  if(done(pid) && !redo){ loadAll([pid]).then(()=>summary(pid)).catch(()=>{}); return; }
+  if(S.p[pid] && !S.p[pid].end){ cur = pid; return loadAll([pid]).then(()=>exam()).catch(()=>{}); }
   if(gateRequired()) return showGate(pid);
   const run = running();
   if(run) return modal('<div class="inner"><h2>Another paper is in progress</h2><p>Finish '+esc(titleOf(run))+' before starting a new paper. Its timer is still running.</p>'
@@ -334,7 +389,7 @@ function start(pid){
     cur = pid; pos = 0;
     S.p[pid] = {a: new Array(pm(pid).count).fill(-1), f: new Array(pm(pid).count).fill(false), at:0, start: Date.now(), end:0};
     save(); exam();
-  });
+  }).catch(()=>{});
 }
 
 function expire(){
@@ -785,7 +840,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick();
 /* ---------- boot ---------- */
 function boot(){
   theme();
-  fetch('data/index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
+  fetch('bank-index.json', {cache:'no-cache'}).then(r=>r.json()).then(idx=>{
     IDX = idx;
     if(!IDX.banks.some(b=>b.id===S.bank)){ S.bank = IDX.banks[0].id; S.bankSelected = false; save(); }
     if(S.reg && !S.reg.sent) sendReg();
