@@ -96,6 +96,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .clock.late{background:var(--badbg);color:var(--bad)}
 .counter{font-size:.9em;color:var(--mut)}
 .exam-watermark{margin:8px 0 6px;text-align:right;color:var(--mut);font-size:.72em;letter-spacing:.12em;line-height:1.35;opacity:.34;pointer-events:none;user-select:none}
+.exam-watermark.mid{margin:10px 0 8px;text-align:center;font-size:.7em;letter-spacing:.2em;text-transform:uppercase;opacity:.3}
+.exam-watermark.low{margin:14px 0 2px;text-align:left;font-size:.7em;letter-spacing:.2em;text-transform:uppercase;opacity:.3}
+.exam-trace{margin:2px 0 10px;text-align:center;color:var(--mut);font-size:.66em;letter-spacing:.04em;line-height:1.45;opacity:.32;pointer-events:none;user-select:none;overflow-wrap:anywhere}
 .counter b{color:var(--ink);font-size:1.1em}
 .stem{white-space:pre-wrap;font-size:1.02em;line-height:1.62;margin:14px 0 16px}
 .options{display:flex;flex-direction:column;gap:9px}
