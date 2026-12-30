@@ -31,6 +31,13 @@ const btn = (t,f,c='',d=false)=>'<button class="'+c+'" onclick="'+String(f).repl
 const row = (t,v)=>'<div class="stat"><span>'+t+'</span><b>'+v+'</b></div>';
 const track = n=>'<div class="track"><i style="width:'+Math.max(0,Math.min(100,n))+'%"></i></div>';
 const ring = (v,t)=>'<div class="ring" style="--v:'+v+'"><div>'+t+'</div></div>';
+/* faint brand marks and the student's own trace on a question page */
+const wmMark = cls => '<div class="exam-watermark'+(cls?' '+cls:'')+'"'+(cls?' aria-hidden="true"':' aria-label="Connect Academy"')+'>Connect Academy</div>';
+function wmTrace(){
+  const r = S.reg || {};
+  if(!r.name && !r.phone) return '';
+  return '<div class="exam-trace" aria-hidden="true">'+esc(r.name||'')+(r.name&&r.phone?' · ':'')+esc(r.phone||'')+'</div>';
+}
 const zero = n => String(n).padStart(2,'0');
 function clock(ms){
   const t = Math.max(0, Math.ceil(ms/1000));
@@ -439,7 +446,7 @@ function media(q){
   return '';
 }
 
-function stem(q, a, review){
+function stem(q, a, review, wm){
   const opts = q.o.map((opt,k)=>{
     let cls = review ? (k===q.a ? 'right' : (k===a ? 'wrong' : '')) : (k===a ? 'picked' : '');
     const tag = review ? 'div' : 'button';
@@ -447,7 +454,7 @@ function stem(q, a, review){
     return '<'+tag+' class="option '+cls+'"'+attrs+'><span class="letter">'+AB[k]+'</span><div>'+txt(opt)+'</div>'
       + (review && k===q.a ? '<b class="end">✓</b>' : '')+'</'+tag+'>';
   }).join('');
-  return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+'<div class="options" role="group">'+opts+'</div>';
+  return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+(wm||'')+'<div class="options" role="group">'+opts+'</div>';
 }
 
 /* ---------- EMQ sets: one shared option list, one to three stems ---------- */
@@ -540,8 +547,9 @@ function exam(){
   const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
     + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
-    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
-    + (q.emq ? emqExam(pos) : stem(q, a, false))
+    + wmMark('')
+    + (q.emq ? emqExam(pos) : stem(q, a, false, wmMark('mid')))
+    + wmMark('low') + wmTrace()
     + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
     + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
     + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
@@ -752,8 +760,9 @@ function drawReview(reset=true){
     + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? '–'+(i+q.sn) : '')+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
     + btn((s.f[i]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
     + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
-    + '<div class="exam-watermark" aria-label="Connect Academy">Connect Academy</div>'
-    + (q.emq ? emqReview(i) : stem(q, a, true) + explainHTML(q, ok, a))
+    + wmMark('')
+    + (q.emq ? emqReview(i) : stem(q, a, true, wmMark('mid')) + explainHTML(q, ok, a))
+    + wmMark('low') + wmTrace()
     + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
     + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
     + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
