@@ -69,6 +69,49 @@ function score(pid){
   const s = S.p[pid], m = META[pid]; if(!s || !m) return 0;
   return m.questions.reduce((n,q,i)=> n + (q.a === s.a[i] ? 1 : 0), 0);
 }
+/* ---------- question order: one shuffle per attempt, fixed for that attempt ---------- */
+const ordOf = pid => { const s = S.p[pid]; return (s && s.ord && s.ord.length) ? s.ord : null; };
+
+/* one unit per question, or per EMQ set: a set's stems always move together */
+function shuffleOrder(pid){
+  const m = META[pid], qs = m.canon || m.questions, n = qs.length, ord = [];
+  let run = [], kind = null;
+  const flush = () => {
+    for(let i=run.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t = run[i]; run[i] = run[j]; run[j] = t; }
+    run.forEach(st=>{ const sn = qs[st].emq ? (qs[st].sn||1) : 1; for(let j=0;j<sn;j++) ord.push(st+j); });
+    run = []; kind = null;
+  };
+  for(let i=0;i<n;i++){
+    const q = qs[i];
+    if(q.emq && q.si>0) continue;                 /* the later stems of a set travel with its first */
+    const k = q.emq ? 'set' : 'sba';
+    if(kind && k!==kind) flush();                 /* Section A stays SBAs, Section B stays EMQ sets */
+    kind = k; run.push(i);
+  }
+  flush();
+  return ord;
+}
+
+/* render the paper in this attempt's order; the stored answers are lined up with that order */
+function applyOrd(pid){
+  const m = META[pid]; if(!m) return;
+  if(!m.canon) m.canon = m.questions;
+  const canon = m.canon, n = canon.length, ord = ordOf(pid);
+  if(!ord || ord.length !== n){ m.questions = canon; m.ordApplied = null; return; }
+  if(m.ordApplied === ord) return;
+  const out = [];
+  let k = 0;
+  while(k < n){
+    const q = canon[ord[k]];
+    if(q.emq){
+      const sn = q.sn || 1;
+      for(let j=0;j<sn && k+j<n;j++){ const c = Object.assign({}, canon[ord[k+j]]); c.si = j; c.sn = sn; out.push(c); }
+      k += sn;
+    } else { out.push(Object.assign({}, q)); k++; }
+  }
+  m.questions = out; m.ordApplied = ord;
+}
+
 function running(){ return Object.keys(S.p).find(pid => S.p[pid] && !S.p[pid].end) || null; }
 function finishedIn(b){ return paperIds(b).filter(done); }
 function tally(b){
@@ -99,7 +142,7 @@ function metaLoad(pid){
     }
     const m = JSON.parse(json);
     m.__ms = Math.round(performance.now()-t0);
-    META[pid]=m; pendingPid=null; return m;
+    META[pid]=m; pendingPid=null; applyOrd(pid); return m;
   }).catch(err=>{ paperFail(pid, (err && err.code) || 'server'); throw err; });
 }
 var pendingPid = null;
@@ -142,7 +185,7 @@ function loadAll(ids){ return Promise.all(ids.map(metaLoad)); }
 /* ---------- chrome ---------- */
 function nav(active){
   const b = BANK(S.bank), t = tally(b);
-  const items = [['Exams','home()',null],['Progress','progress()',null],['Error log','logView(2)',t.e],['Red flags','logView(3)',t.f]];
+  const items = [['Exams','home()',null],['Progress','progress()',null],['Mistake Tracker','logView(2)',t.e],['Flagged Questions','logView(3)',t.f]];
   return '<nav class="links">'+items.map(([label,fn,badge],i)=>
     '<button class="'+(i===active?'active':'')+'" onclick="'+fn+'">'+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>').join('')
     + btn('Change specialty','changeSpecialty()','nav-change')+'</nav>';
@@ -376,7 +419,10 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) flush
 /* ---------- opening and running a paper ---------- */
 function openPaper(pid, redo=false){
   if(done(pid) && !redo){ loadAll([pid]).then(()=>summary(pid)).catch(()=>{}); return; }
-  if(S.p[pid] && !S.p[pid].end){ cur = pid; return loadAll([pid]).then(()=>exam()).catch(()=>{}); }
+  if(S.p[pid] && !S.p[pid].end){
+    cur = pid; pos = Math.min(Math.max(0, S.p[pid].at || 0), pm(pid).count-1);
+    return loadAll([pid]).then(()=>exam()).catch(()=>{});
+  }
   if(gateRequired()) return showGate(pid);
   const run = running();
   if(run) return modal('<div class="inner"><h2>Another paper is in progress</h2><p>Finish '+esc(titleOf(run))+' before starting a new paper. Its timer is still running.</p>'
@@ -394,8 +440,8 @@ function start(pid){
   if(running()) return home();
   loadAll([pid]).then(()=>{
     cur = pid; pos = 0;
-    S.p[pid] = {a: new Array(pm(pid).count).fill(-1), f: new Array(pm(pid).count).fill(false), at:0, start: Date.now(), end:0};
-    save(); exam();
+    S.p[pid] = {a: new Array(pm(pid).count).fill(-1), f: new Array(pm(pid).count).fill(false), at:0, start: Date.now(), end:0, ord: shuffleOrder(pid)};
+    save(); applyOrd(pid); exam();
   }).catch(()=>{});
 }
 
@@ -738,7 +784,7 @@ function drawReview(reset=true){
   const tab = kind==='errors' ? 2 : kind==='flags' ? 3 : 1;
   let top = local
     ? '<div class="row mb mt" style="justify-content:space-between">'+btn('← Results','summary(\''+cur+'\')')+'<b>'+esc(titleOf(cur))+'</b>'+btn('Map','showMap()')+'</div>'
-    : nav(tab)+'<h2 class="mb">'+(tab===2?'Error log':tab===3?'Red flags':'All submitted papers')+'</h2>';
+    : nav(tab)+'<h2 class="mb">'+(tab===2?'Mistake Tracker':tab===3?'Flagged Questions':'All submitted papers')+'</h2>';
 
   const fopts = tab===2 ? {wrong:'Incorrect', blank:'Unanswered', miss:'Errors & blanks'}
     : {all:'All questions', miss:'Errors & blanks', wrong:'Incorrect', blank:'Unanswered', flags:'Flagged', correct:'Correct'};
