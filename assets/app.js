@@ -152,6 +152,7 @@ function paperFail(pid, code){
   const AR = {
     auth: 'اسمك أو رقم تليفونك مش مسجل عندنا. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم في فورم التسجيل، وبعدها افتح الورقة.',
     rate: 'وصلت للحد الأقصى لعدد الأوراق. جرب تاني بكرة.',
+    review_locked: 'النتايج والمذاكرة مقفولة مؤقتًا على الرقم ده. جرب تاني بعد ما القفل يخلص.',
     missing: 'الورقة دي مش متاحة دلوقتي. جرب ورقة تانية أو كلمنا.',
     browser: 'المتصفح قديم شوية ومش عارف يفتح الورقة. حدّث المتصفح أو افتح الموقع من كروم أو سفاري.',
     pid: 'حصل خطأ في اسم الورقة. ارجع للقائمة وجرب تاني.',
@@ -160,6 +161,7 @@ function paperFail(pid, code){
   const EN = {
     auth: 'Your name or phone is not on the registration list. Register again with the same name and phone you used in the sign-up form, then open the paper.',
     rate: 'You have reached the paper limit. Please try again tomorrow.',
+    review_locked: 'Your results and review are locked on this number for now. Please try again after the lock ends.',
     missing: 'This paper is not available right now. Try another paper or contact us.',
     browser: 'This browser is too old to open the paper. Please update it or use Chrome or Safari.',
     pid: 'There was a problem with the paper name. Go back to the list and try again.',
