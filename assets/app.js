@@ -1,5 +1,5 @@
 'use strict';
-/* Connect Academy exam simulator — static, no build step. */
+/* Connect Academy exam simulator â static, no build step. */
 const ENDPOINT = window.ENDPOINT = 'https://script.google.com/macros/s/AKfycbx22WJOpuluN5od-wybxo5Q7AlwCLJwyLCxL-1Xmbqm0xVNnzZceidQoO8oa6mwamNt/exec';                 /* Apps Script web-app /exec URL, filled after deploy */
 const AB = 'ABCDE';
 const LET = 'ABCDEFGHIJKLMNO';   /* EMQ option letters: sets carry up to 15 options */
@@ -36,7 +36,7 @@ const wmMark = cls => '<div class="exam-watermark'+(cls?' '+cls:'')+'"'+(cls?' a
 function wmTrace(){
   const r = S.reg || {};
   if(!r.name && !r.phone) return '';
-  return '<div class="exam-trace" aria-hidden="true">'+esc(r.name||'')+(r.name&&r.phone?' · ':'')+esc(r.phone||'')+'</div>';
+  return '<div class="exam-trace" aria-hidden="true">'+esc(r.name||'')+(r.name&&r.phone?' Â· ':'')+esc(r.phone||'')+'</div>';
 }
 const zero = n => String(n).padStart(2,'0');
 function clock(ms){
@@ -55,9 +55,9 @@ const BANK = id => IDX.banks.find(b => b.id === id);
 const bankOf = pid => IDX.banks.find(b => b.papers.some(p => p.id === pid));
 const pm = pid => { for(const b of IDX.banks){ const p = b.papers.find(x=>x.id===pid); if(p) return Object.assign({bank:b},p); } return null; };
 const durOf = pid => { const p = pm(pid); return (p && p.duration) || bankOf(pid).duration; };
-const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='mrcog2'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' · '+p.paper : p.paper+' '+p.exam; };
+const titleOf = pid => { const p = pm(pid); if(!p) return pid; if(!p.paper) return p.exam; return (p.bank.id==='mrcog'||p.bank.id==='mrcog2'||p.bank.id==='frca-primary'||p.bank.id==='frca-mcai') ? p.exam+' Â· '+p.paper : p.paper+' '+p.exam; };
 function paperIds(b){ return b.papers.map(p=>p.id); }
-const formatLine = pid => pm(pid).count+' questions · '+durOf(pid)+' minutes · '
+const formatLine = pid => pm(pid).count+' questions Â· '+durOf(pid)+' minutes Â· '
   + (bankOf(pid).id==='mrcog2' ? '50 SBAs + 50 EMQs' : 'One best answer per question');
 
 /* ---------- progress state ---------- */
@@ -150,13 +150,13 @@ var pendingPid = null;
 /* a clear message instead of an empty screen when the paper cannot be loaded */
 function paperFail(pid, code){
   const AR = {
-    auth: 'اسمك أو رقم تليفونك مش مسجل عندنا. سجّل تاني بنفس الاسم والرقم اللي استخدمتهم في فورم التسجيل، وبعدها افتح الورقة.',
-    rate: 'وصلت للحد الأقصى لعدد الأوراق. جرب تاني بكرة.',
-    review_locked: 'النتايج والمذاكرة مقفولة مؤقتًا على الرقم ده. جرب تاني بعد ما القفل يخلص.',
-    missing: 'الورقة دي مش متاحة دلوقتي. جرب ورقة تانية أو كلمنا.',
-    browser: 'المتصفح قديم شوية ومش عارف يفتح الورقة. حدّث المتصفح أو افتح الموقع من كروم أو سفاري.',
-    pid: 'حصل خطأ في اسم الورقة. ارجع للقائمة وجرب تاني.',
-    server: 'السيرفر مش رادّ دلوقتي. الورقة مش ضايعة، جرب تاني بعد لحظات.'
+    auth: 'Ø§Ø³ÙÙ Ø£Ù Ø±ÙÙ ØªÙÙÙÙÙÙ ÙØ´ ÙØ³Ø¬Ù Ø¹ÙØ¯ÙØ§. Ø³Ø¬ÙÙ ØªØ§ÙÙ Ø¨ÙÙØ³ Ø§ÙØ§Ø³Ù ÙØ§ÙØ±ÙÙ Ø§ÙÙÙ Ø§Ø³ØªØ®Ø¯ÙØªÙÙ ÙÙ ÙÙØ±Ù Ø§ÙØªØ³Ø¬ÙÙØ ÙØ¨Ø¹Ø¯ÙØ§ Ø§ÙØªØ­ Ø§ÙÙØ±ÙØ©.',
+    rate: 'ÙØµÙØª ÙÙØ­Ø¯ Ø§ÙØ£ÙØµÙ ÙØ¹Ø¯Ø¯ Ø§ÙØ£ÙØ±Ø§Ù. Ø¬Ø±Ø¨ ØªØ§ÙÙ Ø¨ÙØ±Ø©.',
+    review_locked: 'Ø§ÙÙØªØ§ÙØ¬ ÙØ§ÙÙØ°Ø§ÙØ±Ø© ÙÙÙÙÙØ© ÙØ¤ÙØªÙØ§ Ø¹ÙÙ Ø§ÙØ±ÙÙ Ø¯Ù. Ø¬Ø±Ø¨ ØªØ§ÙÙ Ø¨Ø¹Ø¯ ÙØ§ Ø§ÙÙÙÙ ÙØ®ÙØµ.',
+    missing: 'Ø§ÙÙØ±ÙØ© Ø¯Ù ÙØ´ ÙØªØ§Ø­Ø© Ø¯ÙÙÙØªÙ. Ø¬Ø±Ø¨ ÙØ±ÙØ© ØªØ§ÙÙØ© Ø£Ù ÙÙÙÙØ§.',
+    browser: 'Ø§ÙÙØªØµÙØ­ ÙØ¯ÙÙ Ø´ÙÙØ© ÙÙØ´ Ø¹Ø§Ø±Ù ÙÙØªØ­ Ø§ÙÙØ±ÙØ©. Ø­Ø¯ÙØ« Ø§ÙÙØªØµÙØ­ Ø£Ù Ø§ÙØªØ­ Ø§ÙÙÙÙØ¹ ÙÙ ÙØ±ÙÙ Ø£Ù Ø³ÙØ§Ø±Ù.',
+    pid: 'Ø­ØµÙ Ø®Ø·Ø£ ÙÙ Ø§Ø³Ù Ø§ÙÙØ±ÙØ©. Ø§Ø±Ø¬Ø¹ ÙÙÙØ§Ø¦ÙØ© ÙØ¬Ø±Ø¨ ØªØ§ÙÙ.',
+    server: 'Ø§ÙØ³ÙØ±ÙØ± ÙØ´ Ø±Ø§Ø¯Ù Ø¯ÙÙÙØªÙ. Ø§ÙÙØ±ÙØ© ÙØ´ Ø¶Ø§ÙØ¹Ø©Ø Ø¬Ø±Ø¨ ØªØ§ÙÙ Ø¨Ø¹Ø¯ ÙØ­Ø¸Ø§Øª.'
   };
   const EN = {
     auth: 'Your name or phone is not on the registration list. Register again with the same name and phone you used in the sign-up form, then open the paper.',
@@ -169,17 +169,17 @@ function paperFail(pid, code){
   };
   const ar = AR[code] || AR.server, en = EN[code] || EN.server;
   el('app').innerHTML = '<section class="card" style="margin-top:26px">'
-    + '<h3>تعذر تحميل الورقة · Could not load the paper</h3>'
+    + '<h3>ØªØ¹Ø°Ø± ØªØ­ÙÙÙ Ø§ÙÙØ±ÙØ© Â· Could not load the paper</h3>'
     + '<p class="sub" dir="rtl">'+ar+'</p>'
     + '<p class="sub" dir="ltr">'+en+'</p>'
-    + '<div class="acts mt">'+btn('إعادة المحاولة · Retry','retryPaper()','primary')
-    + btn('الرجوع للقائمة · Back to list','home()','quiet')+'</div></section>';
+    + '<div class="acts mt">'+btn('Ø¥Ø¹Ø§Ø¯Ø© Ø§ÙÙØ­Ø§ÙÙØ© Â· Retry','retryPaper()','primary')
+    + btn('Ø§ÙØ±Ø¬ÙØ¹ ÙÙÙØ§Ø¦ÙØ© Â· Back to list','home()','quiet')+'</div></section>';
 }
 
 function retryPaper(){
   const pid = pendingPid || cur;
   if(!pid) return home();
-  el('app').innerHTML = '<div class="loading">Loading paper…</div>';
+  el('app').innerHTML = '<div class="loading">Loading paperâ¦</div>';
   loadAll([pid]).then(()=>openPaper(pid)).catch(()=>{});
 }
 function loadAll(ids){ return Promise.all(ids.map(metaLoad)); }
@@ -193,9 +193,11 @@ function nav(active, noChange){
     + (noChange ? '' : btn('Change specialty','changeSpecialty()','nav-change'))+'</nav>';
 }
 function theme(){
-  document.documentElement.classList.toggle('dark', !!S.night);
-  document.documentElement.style.setProperty('--base', S.size+'px');
-  const t = el('theme'); if(t) t.setAttribute('aria-pressed', !!S.night);
+  /* header controls removed: always the light theme at the default text size */
+  document.documentElement.classList.remove('dark');
+  document.documentElement.style.removeProperty('--base');
+  S.night = false;
+  S.size = 16;
 }
 function scale(d){ S.size = Math.max(14, Math.min(21, S.size+d)); theme(); save(); }
 function night(){ S.night = !S.night; theme(); save(); }
@@ -217,7 +219,7 @@ function home(){
   if(run && bankOf(run).id===b.id){
     const s = S.p[run], left = s.start + durOf(run)*60000 - Date.now();
     hero = '<section class="hero"><div><span class="label">In progress</span><h2>'+esc(titleOf(run))+'</h2>'
-      + '<p>'+answered(run)+' answered · <b id="timer">'+clock(left)+'</b> left</p>'
+      + '<p>'+answered(run)+' answered Â· <b id="timer">'+clock(left)+'</b> left</p>'
       + btn('Resume paper'+arrow(),'openPaper(\''+run+'\')')+'</div></section>';
   } else if(next){
     hero = '<section class="hero"><div><span class="label">Up next</span><h2>'+esc(titleOf(next))+'</h2>'
@@ -242,7 +244,7 @@ function home(){
   const pstate = pid => {
     const s = S.p[pid];
     if(!s) return 'Not started';
-    if(!s.end) return 'Resume · ' + leftMin(pid) + ' min left';
+    if(!s.end) return 'Resume Â· ' + leftMin(pid) + ' min left';
     return score(pid) + '%';
   };
   const gstate = g => {
@@ -250,7 +252,7 @@ function home(){
     if(ip) return 'Paper ' + (g.papers.indexOf(ip)+1) + ' in progress';
     const dn = g.papers.filter(done);
     if(dn.length === g.papers.length) return 'Best ' + Math.max.apply(null, dn.map(score)) + '%';
-    if(dn.length) return score(dn[0]) + '% · ' + (g.papers.length - dn.length) + ' left';
+    if(dn.length) return score(dn[0]) + '% Â· ' + (g.papers.length - dn.length) + ' left';
     return 'Not started';
   };
   const chev = up => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(up?'m6 15 6-6 6 6':'m6 9 6 6 6-6')+'"/></svg>';
@@ -261,7 +263,7 @@ function home(){
           const cur = i === pi;
           return '<div onclick="pickMock('+i+')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)'+(cur?';background:var(--soft)':'')+'">'
             + '<div><div style="font-weight:'+(cur?'700':'600')+'">'+esc(g.label)+'</div><div class="sub">'+esc(gstate(g))+'</div></div>'
-            + (cur ? '<span style="color:var(--brand2);font-weight:700">✓</span>' : '') + '</div>';
+            + (cur ? '<span style="color:var(--brand2);font-weight:700">â</span>' : '') + '</div>';
         }).join('')
       + '<div class="sub" style="padding:10px 16px;text-align:center">All '+groups.length+' mocks</div></div>';
   }
@@ -270,7 +272,7 @@ function home(){
     + '<button class="quiet mini" onclick="changeSpecialty()">Change specialty</button></div>'
     + '<p class="sub mb">Pick a mock, then a paper.</p>'
     + '<div style="position:relative">'
-    + '<button class="full" style="justify-content:space-between;min-height:52px;font-size:1em" onclick="toggleMocks()"><span><strong>'+esc(pg.label)+'</strong> <span class="sub">· '+esc(gstate(pg))+'</span></span>'+chev(mockOpen)+'</button>'
+    + '<button class="full" style="justify-content:space-between;min-height:52px;font-size:1em" onclick="toggleMocks()"><span><strong>'+esc(pg.label)+'</strong> <span class="sub">Â· '+esc(gstate(pg))+'</span></span>'+chev(mockOpen)+'</button>'
     + menu
     + '</div>'
     + '<div style="display:grid;grid-template-columns:'+(pg.papers.length===1?'1fr':'1fr 1fr')+';gap:10px;margin-top:14px">'
@@ -290,7 +292,7 @@ function home(){
   const st = b.stats || {};
   const side = '<aside class="stack">'
     + '<section class="card"><h3>My progress</h3><div class="line my">'+ring(pct, pct+'%')+'<div><b>'+t.n+' of '+t.total+'</b><div class="sub">Papers submitted</div></div></div>'
-    + row('Mean score', t.n ? (t.r/t.n).toFixed(1)+'%' : '—')+row('Incorrect answers', t.e)+row('Unanswered on submission', t.u)+'</section>'
+    + row('Mean score', t.n ? (t.r/t.n).toFixed(1)+'%' : 'â')+row('Incorrect answers', t.e)+row('Unanswered on submission', t.u)+'</section>'
     + '<section class="card"><h3>Inside each paper</h3>'
     + row('Syllabus topics', st.topics || (pm(ids[0]).topics||[]).length)
     + (st.easy ? row('Easy', st.easy)+row('Moderate', st.moderate)+row('Hard', st.hard) : '')
@@ -309,8 +311,8 @@ function bankChooser(){
     const t = tally(bk);
     return '<button class="bankcard select-bank-card" data-select-bank="'+esc(bk.id)+'">'
       + '<b>'+esc(bk.name)+'</b><span>'+esc(bk.tagline)+'</span>'
-      + '<span>'+t.n+' of '+t.total+' papers submitted'+(t.n?' · mean '+(t.r/t.n).toFixed(1)+'%':'')+'</span>'
-      + '<span class="select-action">Open bank <span aria-hidden="true">→</span></span></button>';
+      + '<span>'+t.n+' of '+t.total+' papers submitted'+(t.n?' Â· mean '+(t.r/t.n).toFixed(1)+'%':'')+'</span>'
+      + '<span class="select-action">Open bank <span aria-hidden="true">â</span></span></button>';
   }).join('');
   setView('chooser','<section class="chooser-head"><span class="label">Exam simulator</span><h1>Choose your specialty</h1>'
     + '<p class="sub">Select a question bank to open its mock exams, progress and study tools.</p></section>'
@@ -336,8 +338,8 @@ function guide(){
        : '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>')
    + '<p>The timer keeps running if you leave a paper, and the paper submits itself when time runs out. Answers and explanations appear after submission.</p>'
    + (b.id==='mrcog2'
-       ? '<p>In Section A use <b>A–E</b> to answer; in Section B tap a letter under each stem. <b>← →</b> moves between questions and sets, and <b>F</b> flags one.</p>'
-       : '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>')
+       ? '<p>In Section A use <b>AâE</b> to answer; in Section B tap a letter under each stem. <b>â â</b> moves between questions and sets, and <b>F</b> flags one.</p>'
+       : '<p>Use <b>AâE</b> to answer, <b>â â</b> to move between questions, and <b>F</b> to flag one.</p>')
    + '<h3 class="mb">Inside each paper</h3>'+(b.stats? row('Syllabus topics', b.stats.topics):'')+diff
    + '<p class="sub" style="margin-top:14px">Practice material for revision. Topic labels and difficulty levels are study aids. There is no fixed pass mark here, and this simulator is not affiliated with the RCOG or the RCPCH.</p>'
    + btn('Close','closePop()','primary full')+'</div>');
@@ -350,13 +352,13 @@ function showGate(pid, then){
   gateFor = {pid: pid||null, then: then||null};
   const p = pid ? pm(pid) : null;
   modal('<div class="inner">'
-   + '<div class="gate-ar"><h2>سجّل اسمك ورقم تليفونك</h2>'
-   + '<p class="sub">قبل ما تبدأ الورقة الجديدة، اكتب اسمك ورقم تليفونك عشان نكمّل معاك.</p></div>'
+   + '<div class="gate-ar"><h2>Ø³Ø¬ÙÙ Ø§Ø³ÙÙ ÙØ±ÙÙ ØªÙÙÙÙÙÙ</h2>'
+   + '<p class="sub">ÙØ¨Ù ÙØ§ ØªØ¨Ø¯Ø£ Ø§ÙÙØ±ÙØ© Ø§ÙØ¬Ø¯ÙØ¯Ø©Ø Ø§ÙØªØ¨ Ø§Ø³ÙÙ ÙØ±ÙÙ ØªÙÙÙÙÙÙ Ø¹Ø´Ø§Ù ÙÙÙÙÙ ÙØ¹Ø§Ù.</p></div>'
    + '<form onsubmit="return submitGate(event)" novalidate>'
-   + '<div class="field"><label for="g-name">الاسم / Name</label><input id="g-name" name="name" autocomplete="name" placeholder="اسمك بالكامل" value="'+(S.reg?esc(S.reg.name):'')+'"></div>'
-   + '<div class="field"><label for="g-phone">رقم التليفون / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="+201012345678" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">اكتب رقمك بأي صيغة دولية، مثل +201012345678</div><div class="hint" dir="ltr" style="text-align:right">مصري: 010 · 011 · 012 · 015</div><div class="err" id="g-err" hidden></div></div>'
+   + '<div class="field"><label for="g-name">Ø§ÙØ§Ø³Ù / Name</label><input id="g-name" name="name" autocomplete="name" placeholder="Ø§Ø³ÙÙ Ø¨Ø§ÙÙØ§ÙÙ" value="'+(S.reg?esc(S.reg.name):'')+'"></div>'
+   + '<div class="field"><label for="g-phone">Ø±ÙÙ Ø§ÙØªÙÙÙÙÙ / Phone</label><input id="g-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="+201012345678" value="'+(S.reg?esc(S.reg.phone):'')+'"><div class="hint">Ø§ÙØªØ¨ Ø±ÙÙÙ Ø¨Ø£Ù ØµÙØºØ© Ø¯ÙÙÙØ©Ø ÙØ«Ù +201012345678</div><div class="hint" dir="ltr" style="text-align:right">ÙØµØ±Ù: 010 Â· 011 Â· 012 Â· 015</div><div class="err" id="g-err" hidden></div></div>'
    + (p ? '<p class="sub">Next paper: <b>'+esc(titleOf(pid))+'</b></p>' : '')
-   + '<div class="acts">'+(pid?btn('لاحقًا / Later','closePop()'):'')+btn('متابعة / Continue','','primary')+'</div>'
+   + '<div class="acts">'+(pid?btn('ÙØ§Ø­ÙÙØ§ / Later','closePop()'):'')+btn('ÙØªØ§Ø¨Ø¹Ø© / Continue','','primary')+'</div>'
    + '</form></div>');
   const f = document.querySelector('#popup form');
   if(f){ f.querySelector('button.primary').type = 'submit'; const i = el('g-name'); if(i) i.focus(); }
@@ -371,8 +373,8 @@ function submitGate(ev){
   const name = (el('g-name').value||'').trim().replace(/\s+/g,' ');
   const phone = normPhone(el('g-phone').value);
   const err = el('g-err');
-  if(name.length < 3){ err.hidden = false; err.textContent = 'اكتب اسمك (٣ حروف على الأقل)'; el('g-name').focus(); return false; }
-  if(!/^\+?\d{8,15}$/.test(phone)){ err.hidden = false; err.textContent = 'اكتب رقم صحيح: كود الدولة + الأرقام (٨ إلى ١٥ رقم)، مثل +201012345678'; el('g-phone').focus(); return false; }
+  if(name.length < 3){ err.hidden = false; err.textContent = 'Ø§ÙØªØ¨ Ø§Ø³ÙÙ (Ù£ Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ)'; el('g-name').focus(); return false; }
+  if(!/^\+?\d{8,15}$/.test(phone)){ err.hidden = false; err.textContent = 'Ø§ÙØªØ¨ Ø±ÙÙ ØµØ­ÙØ­: ÙÙØ¯ Ø§ÙØ¯ÙÙØ© + Ø§ÙØ£Ø±ÙØ§Ù (Ù¨ Ø¥ÙÙ Ù¡Ù¥ Ø±ÙÙ)Ø ÙØ«Ù +201012345678'; el('g-phone').focus(); return false; }
   const first = Object.keys(S.p)[0];
   S.reg = {name, phone, at: Date.now(), sent: false,
            reached: gateFor && gateFor.pid ? gateFor.pid : first,
@@ -405,20 +407,20 @@ function sendReg(){
 function reportOpen(){
   const pid = cur, i = pos, q = META[pid] ? META[pid].questions[i] : null;
   if(!q) return;
-  const span = (q.emq && q.sn > 1) ? (i + 1) + '–' + (i + q.sn) : String(i + 1);
+  const span = (q.emq && q.sn > 1) ? (i + 1) + 'â' + (i + q.sn) : String(i + 1);
   const seen = (S.rq || []).some(r => r.pid === pid && r.qno === i + 1);
   modal('<div class="inner">'
-   + '<h2>بلّغ عن مشكلة في السؤال</h2>'
+   + '<h2>Ø¨ÙÙØº Ø¹Ù ÙØ´ÙÙØ© ÙÙ Ø§ÙØ³Ø¤Ø§Ù</h2>'
    + '<p class="sub">Report a problem with this question</p>'
-   + '<p class="sub rep-ctx">' + esc(titleOf(pid)) + ' · ' + (q.emq && q.sn > 1 ? 'Questions ' : 'Question ') + span + '</p>'
+   + '<p class="sub rep-ctx">' + esc(titleOf(pid)) + ' Â· ' + (q.emq && q.sn > 1 ? 'Questions ' : 'Question ') + span + '</p>'
    + '<form onsubmit="return submitReport(event)">'
-   + '<div class="field"><label for="r-why">المشكلة / What is wrong?</label>'
-   + '<textarea id="r-why" rows="4" dir="auto" placeholder="اكتب المشكلة بالعربي أو الإنجليزي — مثال: الإجابة الصحيحة غلط، السؤال ناقص، الشرح مش واضح"></textarea>'
-   + '<div class="hint">مثال: answer is wrong · question is incomplete · explanation is unclear</div>'
+   + '<div class="field"><label for="r-why">Ø§ÙÙØ´ÙÙØ© / What is wrong?</label>'
+   + '<textarea id="r-why" rows="4" dir="auto" placeholder="Ø§ÙØªØ¨ Ø§ÙÙØ´ÙÙØ© Ø¨Ø§ÙØ¹Ø±Ø¨Ù Ø£Ù Ø§ÙØ¥ÙØ¬ÙÙØ²Ù â ÙØ«Ø§Ù: Ø§ÙØ¥Ø¬Ø§Ø¨Ø© Ø§ÙØµØ­ÙØ­Ø© ØºÙØ·Ø Ø§ÙØ³Ø¤Ø§Ù ÙØ§ÙØµØ Ø§ÙØ´Ø±Ø­ ÙØ´ ÙØ§Ø¶Ø­"></textarea>'
+   + '<div class="hint">ÙØ«Ø§Ù: answer is wrong Â· question is incomplete Â· explanation is unclear</div>'
    + '<div class="err" id="r-err" hidden></div></div>'
-   + '<div class="acts">' + btn('إلغاء / Cancel', 'closePop()') + '<button class="primary" type="submit">إرسال / Send</button></div>'
+   + '<div class="acts">' + btn('Ø¥ÙØºØ§Ø¡ / Cancel', 'closePop()') + '<button class="primary" type="submit">Ø¥Ø±Ø³Ø§Ù / Send</button></div>'
    + '</form>'
-   + (seen ? '<p class="sub rep-sent">سبق إنك بلّغت عن السؤال ده — تقدر تبعت تاني لو فيه حاجة تانية.</p>' : '')
+   + (seen ? '<p class="sub rep-sent">Ø³Ø¨Ù Ø¥ÙÙ Ø¨ÙÙØºØª Ø¹Ù Ø§ÙØ³Ø¤Ø§Ù Ø¯Ù â ØªÙØ¯Ø± ØªØ¨Ø¹Øª ØªØ§ÙÙ ÙÙ ÙÙÙ Ø­Ø§Ø¬Ø© ØªØ§ÙÙØ©.</p>' : '')
    + '</div>');
   setTimeout(() => { const t = el('r-why'); if(t) t.focus(); }, 60);
 }
@@ -427,7 +429,7 @@ function submitReport(ev){
   ev.preventDefault();
   const t = el('r-why'), err = el('r-err');
   const why = (t.value || '').trim().replace(/\s+/g, ' ');
-  if(why.length < 4){ err.hidden = false; err.textContent = 'اكتب سبب البلاغ (٤ حروف على الأقل) / Please describe the problem'; t.focus(); return false; }
+  if(why.length < 4){ err.hidden = false; err.textContent = 'Ø§ÙØªØ¨ Ø³Ø¨Ø¨ Ø§ÙØ¨ÙØ§Øº (Ù¤ Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ) / Please describe the problem'; t.focus(); return false; }
   const pid = cur, i = pos, q = META[pid].questions[i];
   const entry = {
     pid: pid, qno: i + 1, topic: q.t || '', stem: String(q.q || '').slice(0, 300),
@@ -443,8 +445,8 @@ function submitReport(ev){
   save();
   closePop();
   sendReport(entry);
-  modal('<div class="inner"><h2>تم إرسال البلاغ — شكرًا لك</h2><p class="sub">Report sent. Thanks — the team will check this question.</p>'
-   + btn('تمام / Close', 'closePop()', 'primary full') + '</div>');
+  modal('<div class="inner"><h2>ØªÙ Ø¥Ø±Ø³Ø§Ù Ø§ÙØ¨ÙØ§Øº â Ø´ÙØ±ÙØ§ ÙÙ</h2><p class="sub">Report sent. Thanks â the team will check this question.</p>'
+   + btn('ØªÙØ§Ù / Close', 'closePop()', 'primary full') + '</div>');
   return false;
 }
 
@@ -549,7 +551,7 @@ function stem(q, a, review, wm){
     const tag = review ? 'div' : 'button';
     const attrs = review ? '' : ' aria-pressed="'+(k===a)+'" onclick="choose('+k+')"';
     return '<'+tag+' class="option '+cls+'"'+attrs+'><span class="letter">'+AB[k]+'</span><div>'+txt(opt)+'</div>'
-      + (review && k===q.a ? '<b class="end">✓</b>' : '')+'</'+tag+'>';
+      + (review && k===q.a ? '<b class="end">â</b>' : '')+'</'+tag+'>';
   }).join('');
   return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+(wm||'')+'<div class="options" role="group">'+opts+'</div>';
 }
@@ -571,7 +573,7 @@ function clearSet(i){
 }
 
 function emqHead(q0, n){
-  return '<div class="emqhead"><span class="pill">EMQ · shared option list</span><span class="sub">'+esc(q0.t||'')+'</span></div>'
+  return '<div class="emqhead"><span class="pill">EMQ Â· shared option list</span><span class="sub">'+esc(q0.t||'')+'</span></div>'
     + '<p class="emqlead">'+(n>1
         ? 'Choose one option for each of the '+n+' stems below. The same list applies to all of them.'
         : 'Choose one option from the list for the stem below.')+'</p>';
@@ -593,7 +595,7 @@ function emqExam(i){
 function emqReview(i){
   const qs = META[cur].questions, s = S.p[cur], st = setStart(i), n = setLen(i), q0 = qs[st];
   const used = {}; qs.slice(st, st+n).forEach(q=>{ used[q.a] = (used[q.a]||0)+1; });
-  const opts = q0.o.map((o,k)=>'<li class="emqopt'+(used[k]?' right':'')+'"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div>'+(used[k]?'<b class="end">✓</b>':'')+'</li>').join('');
+  const opts = q0.o.map((o,k)=>'<li class="emqopt'+(used[k]?' right':'')+'"><span class="letter">'+LET[k]+'</span><div>'+txt(o)+'</div>'+(used[k]?'<b class="end">â</b>':'')+'</li>').join('');
   let right = 0;
   const stems = qs.slice(st, st+n).map((q,j)=>{
     const ii = st+j, a = s.a[ii], ok = q.a === a; if(ok) right++;
@@ -604,7 +606,7 @@ function emqReview(i){
     return '<div class="emqstem"><div class="emqtext"><b>S'+(j+1)+'</b><div>'+txt(q.q)+'</div></div>'
       + media(q)
       + '<div class="picks">'+marks+'</div>'
-      + '<div class="verdict '+(ok?'good':'bad')+'">'+(ok ? 'Correct' : 'Your answer: '+(a<0?'none':LET[a]+') '+txt(q0.o[a])))+' · correct: '+LET[q.a]+') '+txt(q0.o[q.a])+'</div></div>';
+      + '<div class="verdict '+(ok?'good':'bad')+'">'+(ok ? 'Correct' : 'Your answer: '+(a<0?'none':LET[a]+') '+txt(q0.o[a])))+' Â· correct: '+LET[q.a]+') '+txt(q0.o[q.a])+'</div></div>';
   }).join('');
   const ex = q0.xh ? '<div class="exhtml">'+q0.xh+'</div>' : (q0.x ? '<p>'+txt(q0.x)+'</p>' : '');
   return '<div class="emq">'+emqHead(q0, n)+'<div class="emqscore"><b>'+right+' / '+n+'</b> stems correct</div>'
@@ -614,7 +616,7 @@ function emqReview(i){
 
 function mapHTML(rev){
   const s = S.p[cur], n = pm(cur).count;
-  return '<h3>Question navigator</h3><p class="sub mb">'+answered(cur)+' answered · '+(n-answered(cur))+' blank · '+flagged(cur)+' flagged</p>'
+  return '<h3>Question navigator</h3><p class="sub mb">'+answered(cur)+' answered Â· '+(n-answered(cur))+' blank Â· '+flagged(cur)+' flagged</p>'
    + '<div class="qgrid">'+s.a.map((a,i)=>{
       let cls = rev ? (a===META[cur].questions[i].a ? 'done' : a>=0 ? 'fail' : 'blank') : (a>=0 ? 'filled' : '');
       if(s.f[i]) cls += ' marked';
@@ -635,24 +637,24 @@ function exam(){
   pos = setStart(pos);                       /* a set always opens on its first stem */
   const q = qs[pos], a = s.a[pos], span = q.emq ? (q.sn||1) : 1;
   s.at = pos; save();
-  const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
+  const top = '<div class="callout"><div class="row">'+btn('â Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
     + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
     + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
   const counter = (q.emq && span > 1)
-    ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
+    ? '<b>Questions '+(pos+1)+'â'+(pos+span)+'</b> of '+n
     : '<b>Question '+(pos+1)+'</b> of '+n;
   const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
-    + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
+    + btn((s.f[pos]?'â Flagged':'â Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
     + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
     + wmMark('')
     + (q.emq ? emqExam(pos) : stem(q, a, false, wmMark('mid')))
     + wmMark('low') + wmTrace()
-    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
-    + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
+    + '<div class="reportline">'+btn('â  Ø¨ÙÙØº Ø¹Ù ÙØ´ÙÙØ© ÙÙ Ø§ÙØ³Ø¤Ø§Ù Â· Report a problem','reportOpen()','reportbtn')+'</div>'
+    + '<div class="navfoot">'+btn('â Previous','go('+(pos-1)+')','',pos===0)
     + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
     + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
-    + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
+    + '<p class="sub">AâE to answer Â· â â to move Â· F to flag<br>'+durOf(cur)+' minute paper Â· the timer keeps running if you leave.</p></aside>';
   setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
   tick();
 }
@@ -701,7 +703,7 @@ const CONNECT_FACEBOOK = 'https://www.facebook.com/Connectacademy1/';
 
 function whatsappURL(pid){
   const b = bankOf(pid);
-  const msg = 'From Mock Website — ' + b.name;
+  const msg = 'From Mock Website â ' + b.name;
   return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
 }
 
@@ -724,15 +726,15 @@ function trackClick(which, pid, url){
 function fellowAd(pid){
   const b = bankOf(pid), vid = FELLOW_VIDEO[b.id], wa = whatsappURL(pid);
   const play = '<svg class="fellow-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".18"/><path d="M9.6 7.8v8.4l7.2-4.2-7.2-4.2Z" fill="currentColor"/></svg>';
-  return '<section class="fellow-ad" lang="ar" dir="rtl" aria-label="الزمالة مع Connect Academy">'
-   + '<p class="fellow-head">كل سؤال غلط هنا فرصة تصلح قبل الامتحان — Connect Academy معاك من أول خطوة.</p>'
+  return '<section class="fellow-ad" lang="ar" dir="rtl" aria-label="Ø§ÙØ²ÙØ§ÙØ© ÙØ¹ Connect Academy">'
+   + '<p class="fellow-head">ÙÙ Ø³Ø¤Ø§Ù ØºÙØ· ÙÙØ§ ÙØ±ØµØ© ØªØµÙØ­ ÙØ¨Ù Ø§ÙØ§ÙØªØ­Ø§Ù â Connect Academy ÙØ¹Ø§Ù ÙÙ Ø£ÙÙ Ø®Ø·ÙØ©.</p>'
    + '<div class="fellow-actions">'
    + (vid ? '<a class="fellow-btn video" href="' + vid + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'video\',\'' + pid + '\',this.href)">'
-        + play + '<span class="fellow-txt"><b>طريقك للنجاح يبدأ من هنا</b><small>فيديو قصير عن التخصص</small></span></a>' : '')
+        + play + '<span class="fellow-txt"><b>Ø·Ø±ÙÙÙ ÙÙÙØ¬Ø§Ø­ ÙØ¨Ø¯Ø£ ÙÙ ÙÙØ§</b><small>ÙÙØ¯ÙÙ ÙØµÙØ± Ø¹Ù Ø§ÙØªØ®ØµØµ</small></span></a>' : '')
    + '<a class="fellow-btn wa" href="' + wa + '" target="_blank" rel="noopener noreferrer" onclick="trackClick(\'whatsapp\',\'' + pid + '\',this.href)">'
-   + '<span class="fellow-txt"><b>ابدأ الآن</b><small>طريق الزمالة</small></span></a>'
+   + '<span class="fellow-txt"><b>Ø§Ø¨Ø¯Ø£ Ø§ÙØ¢Ù</b><small>Ø·Ø±ÙÙ Ø§ÙØ²ÙØ§ÙØ©</small></span></a>'
    + '</div>'
-   + '<a class="fellow-follow" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">تابعنا لكل جديد</a>'
+   + '<a class="fellow-follow" href="' + CONNECT_FACEBOOK + '" target="_blank" rel="noopener noreferrer">ØªØ§Ø¨Ø¹ÙØ§ ÙÙÙ Ø¬Ø¯ÙØ¯</a>'
    + '</section>';
 }
 
@@ -746,7 +748,7 @@ function summary(pid){
   const tot = both ? grp.papers.reduce((x,p)=>x+score(p),0) : 0;
   const totN = grp.papers.reduce((x,p)=>x+pm(p).count,0);
 
-  const head = '<div class="intro row" style="justify-content:space-between"><div><span class="label">'+(s.auto?'Time expired · auto-submitted':'Paper submitted')+'</span><h1>'+esc(titleOf(pid))+'</h1></div>'
+  const head = '<div class="intro row" style="justify-content:space-between"><div><span class="label">'+(s.auto?'Time expired Â· auto-submitted':'Paper submitted')+'</span><h1>'+esc(titleOf(pid))+'</h1></div>'
     + btn('Retake paper','openPaper(\''+pid+'\',true)')+'</div>';
 
   const main = '<section class="card"><div class="line mb">'+ring(Math.round(v/n*100), Math.round(v/n*100)+'%')
@@ -757,14 +759,14 @@ function summary(pid){
     + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
     + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + fellowAd(pid);
 
-  const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
-    + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
+  const combined = '<section class="card"><span class="label">'+esc(grp.label)+' Â· Combined</span>'
+    + '<h2>'+(both ? tot+' / '+totN+' Â· '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
     + '<div class="mt">'+track((grp.papers.reduce((x,p)=>x+(done(p)?score(p):0),0))/totN*100)+'</div>'
     + '<div class="mt">'+grp.papers.map(p=>row(pm(p).paper || pm(p).exam, done(p) ? score(p)+' / '+pm(p).count : 'Pending')).join('')+'</div>'
     + (other ? btn((both?'View ':(S.p[other]?'Resume ':'Start '))+ (pm(other).paper||pm(other).exam) +' '+arrow(), 'openPaper(\''+other+'\')','full mt '+(both?'tint':'primary')) : '')
     + '</section>';
 
-  const aside = '<aside class="stack">'+combined+btn('← Exam directory','home()')+backup()+'</aside>';
+  const aside = '<aside class="stack">'+combined+btn('â Exam directory','home()')+backup()+'</aside>';
   setView('summary', nav(0)+head+'<div class="grid"><div class="stack">'+main+accuracy([pid], t=>"reviewPaper('"+pid+"','all',"+JSON.stringify(t)+")")+'</div>'+aside+'</div>');
 }
 
@@ -814,7 +816,7 @@ function explainHTML(q, ok, a){
       + (ok ? 'Correct' : a<0 ? 'Unanswered' : 'Your answer: '+AB[a])
       + '</div><div class="sub" style="margin-bottom:6px">Best answer: <b>'+AB[q.a]+') '+txt(q.o[q.a])+'</b></div>'
       + '<div class="exhtml">'+q.xh+'</div></div>'
-      + (q.s ? '<details class="summary"><summary>Topic summary · learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
+      + (q.s ? '<details class="summary"><summary>Topic summary Â· learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
   }
   const lines = String(q.x||'').split('\n');
   const body = lines.map(line=>{
@@ -827,14 +829,14 @@ function explainHTML(q, ok, a){
     + (ok ? 'Correct' : a<0 ? 'Unanswered' : 'Your answer: '+AB[a])
     + '</div><div class="sub" style="margin-bottom:6px">Best answer: <b>'+AB[q.a]+') '+txt(q.o[q.a])+'</b></div>'
     + '<p>'+body+'</p></div>'
-    + (q.s ? '<details class="summary"><summary>Topic summary · learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
+    + (q.s ? '<details class="summary"><summary>Topic summary Â· learn more</summary><p>'+txt(q.s)+'</p></details>' : '');
 }
 
 function drawReview(reset=true){
   const local = kind==='paper', b = BANK(S.bank);
   const tab = kind==='errors' ? 2 : kind==='flags' ? 3 : 1;
   let top = local
-    ? '<div class="row mb mt" style="justify-content:space-between">'+btn('← Results','summary(\''+cur+'\')')+'<b>'+esc(titleOf(cur))+'</b>'+btn('Map','showMap()')+'</div>'
+    ? '<div class="row mb mt" style="justify-content:space-between">'+btn('â Results','summary(\''+cur+'\')')+'<b>'+esc(titleOf(cur))+'</b>'+btn('Map','showMap()')+'</div>'
     : nav(tab)+'<h2 class="mb">'+(tab===2?'Mistake Tracker':tab===3?'Flagged Questions':'All submitted papers')+'</h2>';
 
   const fopts = tab===2 ? {wrong:'Incorrect', blank:'Unanswered', miss:'Errors & blanks'}
@@ -854,14 +856,14 @@ function drawReview(reset=true){
   const q = META[pid].questions[i], s = S.p[pid], a = s.a[i], ok = q.a===a;
   cur = pid; pos = i;
   const body = '<div class="grid"><section class="card">'
-    + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? '–'+(i+q.sn) : '')+'</b>'+(local?'':' · '+esc(titleOf(pid)))+'</span>'
-    + btn((s.f[i]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
-    + '<div class="acts mt"><span class="pill">'+txt(q.t||'—')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
+    + '<div class="row" style="justify-content:space-between"><span class="counter"><b>'+(local?'Q':'')+(i+1)+(q.emq && q.sn>1 ? 'â'+(i+q.sn) : '')+'</b>'+(local?'':' Â· '+esc(titleOf(pid)))+'</span>'
+    + btn((s.f[i]?'â Flagged':'â Flag'),'toggleFlag()', s.f[i]?'flag mini':'mini')+'</div>'
+    + '<div class="acts mt"><span class="pill">'+txt(q.t||'â')+'</span>'+(q.d?'<span class="pill">'+txt(q.d)+'</span>':'')+'</div>'
     + wmMark('')
     + (q.emq ? emqReview(i) : stem(q, a, true, wmMark('mid')) + explainHTML(q, ok, a))
     + wmMark('low') + wmTrace()
-    + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
-    + '<div class="navfoot">'+btn('← Previous','move('+(cursor-1)+')','',!cursor)
+    + '<div class="reportline">'+btn('â  Ø¨ÙÙØº Ø¹Ù ÙØ´ÙÙØ© ÙÙ Ø§ÙØ³Ø¤Ø§Ù Â· Report a problem','reportOpen()','reportbtn')+'</div>'
+    + '<div class="navfoot">'+btn('â Previous','move('+(cursor-1)+')','',!cursor)
     + btn(local?'Results':'Directory', local?"summary('"+pid+"')":'home()','quiet')
     + btn('Next '+arrow(),'move('+(cursor+1)+')','primary',cursor+1===list.length)+'</div></section>'
     + '<aside class="stack exammap"><section class="card">'+(local ? mapHTML(true)
@@ -886,10 +888,10 @@ function progress(){
       + '</section>';
   }
   const reg = S.reg
-    ? '<section class="card"><h3>Your details</h3>'+row('Name', esc(S.reg.name))+row('Phone', esc(S.reg.phone))+row('Saved', S.reg.sent ? '✓ sent' : (S.reg.pending ? 'waiting' : '—'))+'</section>'
+    ? '<section class="card"><h3>Your details</h3>'+row('Name', esc(S.reg.name))+row('Phone', esc(S.reg.phone))+row('Saved', S.reg.sent ? 'â sent' : (S.reg.pending ? 'waiting' : 'â'))+'</section>'
     : '<section class="card"><h3>Your details</h3><p class="sub">Not registered yet. You will be asked for your name and phone before your first paper.</p>'+btn('Register now','showGate()','full tint mt')+'</section>';
   const aside = '<aside class="stack"><div class="card"><h3 class="mb">Latest attempts</h3>'
-    + row('Papers', t.n+' / '+t.total)+row('Mean score', t.n?(t.r/t.n).toFixed(1)+'%':'—')
+    + row('Papers', t.n+' / '+t.total)+row('Mean score', t.n?(t.r/t.n).toFixed(1)+'%':'â')
     + row('Correct', t.r)+row('Incorrect', t.e)+row('Unanswered', t.u)+'</div>'+reg+backup()+'</aside>';
   setView('progress', nav(1)+'<h1 class="mb">Progress</h1><div class="grid"><div class="stack">'+main+'</div>'+aside+'</div>');
 }
