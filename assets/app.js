@@ -826,8 +826,8 @@ function revisionHTML(pid){
     const b = map[q.t] || (map[q.t] = {n:0, r:0});
     b.n++; if(s && q.a === s.a[i]) b.r++;
   });
-  const rows = Object.keys(map).map(t => ({t: t, n: map[t].n, p: Math.round(map[t].r / map[t].n * 100)}))
-    .filter(x => x.n).sort((a,b) => a.p - b.p || a.t.localeCompare(b.t)).slice(0, 2);
+  const rows = Object.keys(map).map(t => ({t: t, n: map[t].n, miss: map[t].n - map[t].r, p: Math.round(map[t].r / map[t].n * 100)}))
+    .filter(x => x.n).sort((a,b) => a.p - b.p || b.miss - a.miss || a.t.localeCompare(b.t)).slice(0, 2);
   if(!rows.length) return '';
   const band = p => p < 50 ? 'var(--bad)' : (p < 70 ? 'var(--warn)' : 'var(--ok)');
   const bars = rows.map(x => '<div class="row" style="justify-content:space-between;align-items:baseline;margin-top:12px"><span>' + txt(x.t) + '</span><b class="sub">' + x.p + '%</b></div>'
@@ -882,6 +882,11 @@ function logView(k, t=-1){
   topic = t;
   if(!ids.length) return setView('review', nav(k)+'<section class="card"><h3>Nothing submitted yet</h3><p class="sub mt">Submit a paper and its answers appear here.</p>'+btn('Choose a paper','home()','mt')+'</section>');
   loadAll(ids).then(()=>refresh());
+}
+function setTopic(v){
+  if(v === '__multi'){ refresh(); return; }
+  topic = (v === '-1') ? -1 : v;
+  refresh();
 }
 function refresh(at=0){
   const b = BANK(S.bank);
@@ -944,7 +949,7 @@ function drawReview(reset=true){
   (local ? [cur] : finishedIn(b)).forEach(pid => (META[pid]?META[pid].topics:[]).forEach(t=>{ if(!allTopics.includes(t)) allTopics.push(t); }));
   top += '<div class="reviewfilter">'
     + (tab===3 ? '' : '<select aria-label="Filter" onchange="filter=this.value;refresh()">'+Object.entries(fopts).map(([k,t])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')
-    + '<select aria-label="Topic" onchange="topic=this.value;refresh()"><option value="-1">All topics</option>'+allTopics.map(t=>'<option value="'+esc(t)+'" '+(topic===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+    + '<select aria-label="Topic" onchange="setTopic(this.value)">'+(Array.isArray(topic)?'<option value="__multi" selected>'+esc(topic.join(' + '))+'</option>':'')+'<option value="-1">All topics</option>'+allTopics.map(t=>'<option value="'+esc(t)+'" '+(topic===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
     + '<small class="sub">'+(list.length ? (cursor+1)+' of ' : '')+list.length+' questions</small></div>';
 
   if(!list.length){
