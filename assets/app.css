@@ -245,3 +245,49 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
 .fellow-follow{display:block;width:fit-content;margin:14px auto 0;padding:4px 10px;font-size:.82em;font-weight:750;color:var(--brand2);text-decoration:none;border-bottom:1px solid transparent}
 .fellow-follow:hover{border-bottom-color:currentColor}
 @media(max-width:520px){.fellow-actions{grid-template-columns:1fr}.fellow-ad{padding:18px 16px 16px}.fellow-head{font-size:1em}}
+
+/* ---------- exam screen: quiet header, radio rows, bottom bar, navigator sheet ---------- */
+.exbar{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.xback{background:none;border:0;padding:2px 4px;color:var(--ink);display:inline-flex;align-items:center;min-height:32px}
+.xtitle{flex:1 1 0;min-width:0;font-size:.92em;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xclock{font-size:.85em;font-weight:600;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px;background:none;padding:0;border-radius:0;flex:0 0 auto}
+.xflag{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:2px 0 2px 2px;font-size:.82em;font-weight:600;color:var(--mut);min-height:32px;flex:0 0 auto}
+.xflag.on{color:var(--warn)}
+.xbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin:10px 0 0}
+.xbar i{display:block;height:100%;background:var(--brand2)}
+.xmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:8px 2px 2px;font-size:.78em;color:var(--mut);font-weight:600;min-height:34px;text-align:left}
+.xmeta .chev{width:14px;height:14px;opacity:.75}
+.xcard{margin-top:10px}
+.xcard .options{gap:9px}
+.xcard .option{padding:14px;min-height:52px;border-radius:10px}
+.xcard .option .rad{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mut);opacity:.55;display:grid;place-items:center;margin-top:2px}
+.xcard .option.picked{border-color:var(--brand2);background:#1b54570f}
+.xcard .option.picked .rad{border:2px solid var(--brand2);opacity:1}
+.xcard .option.picked .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand2)}
+.xfoot{display:flex;gap:8px;align-items:center;margin-top:14px}
+.xfoot button{min-height:46px;border-radius:10px;font-size:.86em;padding:0 12px}
+.xfoot .xnext{flex:1 1 auto;background:var(--brand2);border-color:var(--brand2);color:#fff}
+.xfoot .xnext:hover{background:var(--brand);border-color:var(--brand)}
+.xfoot .xsub{background:none;border:0;color:var(--mut);padding:0 2px;font-weight:600}
+@media(max-width:900px){.xfoot{position:sticky;bottom:0;z-index:20;background:var(--bg);padding:10px 0 8px;box-shadow:0 -10px 18px var(--bg)}}
+@media(max-width:420px){.xfoot{gap:6px}.xfoot button{padding:0 9px;font-size:.82em}}
+/* navigator sheet */
+dialog.navdlg{max-width:min(620px,94vw)}
+.navhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.navhead h3{margin:0;font-size:1em}
+.navclose{background:none;border:0;color:var(--mut);font-size:.84em;font-weight:600;padding:2px;min-height:auto}
+.navleg{display:flex;flex-wrap:wrap;gap:14px;row-gap:6px;font-size:.75em;color:var(--mut);margin-bottom:12px}
+.navleg span{display:inline-flex;align-items:center;gap:6px}
+.navleg .dot{width:9px;height:9px;border-radius:50%;background:var(--brand2);display:inline-block}
+.navleg .ring{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut);opacity:.6;display:inline-block}
+.navleg .fg{font-size:.95em;color:var(--warn)}
+.navleg .cursw{width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);display:inline-block}
+.nav5{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nav5 button{min-height:44px;border-radius:9px;font-size:.85em;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.nav5 button.ans{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.nav5 button.fl{border-color:#d8a24a;border-width:1.5px;color:var(--warn);background:var(--panel)}
+.nav5 button.cur{box-shadow:0 0 0 2px var(--ink);border-color:var(--ink)}
+@media(max-width:900px){
+  dialog.navdlg{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:80vh;overflow:auto}
+  dialog.navdlg .inner{padding:16px 16px 22px}
+}
