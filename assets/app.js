@@ -244,7 +244,7 @@ function home(){
   const pstate = pid => {
     const s = S.p[pid];
     if(!s) return 'Not started';
-    if(!s.end) return 'Resume · ' + leftMin(pid) + ' min left';
+    if(!s.end) return 'Resume · ' + leftMin(pid) + ' min';
     return score(pid) + '%';
   };
   const gstate = g => {
