@@ -185,12 +185,12 @@ function retryPaper(){
 function loadAll(ids){ return Promise.all(ids.map(metaLoad)); }
 
 /* ---------- chrome ---------- */
-function nav(active){
+function nav(active, noChange){
   const b = BANK(S.bank), t = tally(b);
   const items = [['Exams','home()',null],['Progress','progress()',null],['Mistake Tracker','logView(2)',t.e],['Flagged Questions','logView(3)',t.f]];
   return '<nav class="links">'+items.map(([label,fn,badge],i)=>
     '<button class="'+(i===active?'active':'')+'" onclick="'+fn+'">'+label+(badge?'<span class="badge">'+badge+'</span>':'')+'</button>').join('')
-    + btn('Change specialty','changeSpecialty()','nav-change')+'</nav>';
+    + (noChange ? '' : btn('Change specialty','changeSpecialty()','nav-change'))+'</nav>';
 }
 function theme(){
   document.documentElement.classList.toggle('dark', !!S.night);
@@ -201,6 +201,10 @@ function scale(d){ S.size = Math.max(14, Math.min(21, S.size+d)); theme(); save(
 function night(){ S.night = !S.night; theme(); save(); }
 
 /* ---------- home ---------- */
+let mockOpen = false;
+function toggleMocks(){ mockOpen = !mockOpen; home(); }
+function pickMock(i){ S.pick = i; mockOpen = false; save(); home(); }
+
 function home(){
   closePop();
   if(expire()) return;
@@ -224,18 +228,63 @@ function home(){
       + '<p>Review your scores and revisit the questions you missed.</p>'+btn('View progress'+arrow(),'progress()')+'</div></section>';
   }
 
-  let dir = '<section class="card"><h2>'+esc(b.name)+' directory</h2><p class="sub mb">'+esc(b.tagline)+'</p>'
-    + '<div class="directory title'+(b.groupCols.length===1?' one-paper':'')+'"><span>'+esc(b.unit)+'</span>'+b.groupCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span class="total">Total</span></div>';
-  b.groups.forEach(g=>{
-    dir += '<div class="directory'+(g.papers.length===1?' one-paper':'')+'"><b>'+esc(g.label)+'</b>';
-    g.papers.forEach(pid=>{
-      const d = done(pid), s = S.p[pid];
-      dir += btn(d ? '✓ '+score(pid)+'%' : (s ? 'Resume' : 'Start'), 'openPaper(\''+pid+'\')', d?'done':(s?'primary':''), false);
-    });
-    const both = g.papers.every(done);
-    dir += '<span class="total">'+(both ? '<b>'+(g.papers.reduce((n,pid)=>n+score(pid),0))+' / '+(g.papers.reduce((n,pid)=>n+pm(pid).count,0))+'</b>' : '—')+'</span></div>';
-  });
-  dir += '</section>';
+  /* papers: one mock picked from a dropdown, then that mock's papers */
+  const groups = b.groups;
+  const pickDefault = () => {
+    const ir = groups.findIndex(g => g.papers.indexOf(run) >= 0);
+    if(ir >= 0) return ir;
+    const iu = groups.findIndex(g => g.papers.some(pid => !done(pid)));
+    return iu >= 0 ? iu : 0;
+  };
+  const pi = (typeof S.pick === 'number' && S.pick >= 0 && S.pick < groups.length) ? S.pick : pickDefault();
+  const pg = groups[pi];
+  const leftMin = pid => Math.max(1, Math.round((S.p[pid].start + durOf(pid)*60000 - Date.now())/60000));
+  const pstate = pid => {
+    const s = S.p[pid];
+    if(!s) return 'Not started';
+    if(!s.end) return 'Resume · ' + leftMin(pid) + ' min left';
+    return score(pid) + '%';
+  };
+  const gstate = g => {
+    const ip = g.papers.find(pid => S.p[pid] && !S.p[pid].end);
+    if(ip) return 'Paper ' + (g.papers.indexOf(ip)+1) + ' in progress';
+    const dn = g.papers.filter(done);
+    if(dn.length === g.papers.length) return 'Best ' + Math.max.apply(null, dn.map(score)) + '%';
+    if(dn.length) return score(dn[0]) + '% · ' + (g.papers.length - dn.length) + ' left';
+    return 'Not started';
+  };
+  const chev = up => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(up?'m6 15 6-6 6 6':'m6 9 6 6 6-6')+'"/></svg>';
+  let menu = '';
+  if(mockOpen){
+    menu = '<div style="position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 24px #12242b26;z-index:20;max-height:min(58vh,340px);overflow:auto">'
+      + groups.map((g,i)=>{
+          const cur = i === pi;
+          return '<div onclick="pickMock('+i+')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)'+(cur?';background:var(--soft)':'')+'">'
+            + '<div><div style="font-weight:'+(cur?'700':'600')+'">'+esc(g.label)+'</div><div class="sub">'+esc(gstate(g))+'</div></div>'
+            + (cur ? '<span style="color:var(--brand2);font-weight:700">✓</span>' : '') + '</div>';
+        }).join('')
+      + '<div class="sub" style="padding:10px 16px;text-align:center">All '+groups.length+' mocks</div></div>';
+  }
+  let dir = '<section class="card">'
+    + '<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Papers</h2>'
+    + '<button class="quiet mini" onclick="changeSpecialty()">Change specialty</button></div>'
+    + '<p class="sub mb">Pick a mock, then a paper.</p>'
+    + '<div style="position:relative">'
+    + '<button class="full" style="justify-content:space-between;min-height:52px;font-size:1em" onclick="toggleMocks()"><span><strong>'+esc(pg.label)+'</strong> <span class="sub">· '+esc(gstate(pg))+'</span></span>'+chev(mockOpen)+'</button>'
+    + menu
+    + '</div>'
+    + '<div style="display:grid;grid-template-columns:'+(pg.papers.length===1?'1fr':'1fr 1fr')+';gap:10px;margin-top:14px">'
+    + pg.papers.map((pid,i)=>{
+        const s = S.p[pid], d = done(pid);
+        const label = b.groupCols[i] || ('Paper '+(i+1));
+        const look = d ? 'color:var(--ok);background:var(--okbg);border-color:#126b5733' : '';
+        return '<button class="'+(s && !d ? 'primary' : '')+'" style="min-height:52px;flex-direction:column;gap:2px;'+look+'" onclick="openPaper(\''+pid+'\')">'
+          + '<span>'+esc(label)+'</span>'
+          + '<span style="font-size:.76em;font-weight:'+((s&&!d)?'600':'400')+'">'+esc(pstate(pid))+'</span></button>';
+      }).join('')
+    + '</div>'
+    + '<p class="sub" style="margin:14px 0 0">'+esc(b.tagline)+'</p>'
+    + '</section>';
 
   const pct = t.total ? Math.round(t.n/t.total*100) : 0;
   const st = b.stats || {};
@@ -249,7 +298,7 @@ function home(){
     + btn('Exam guide','guide()','full tint mt')+'</section>'
     + backup()+'</aside>';
 
-  setView('home', nav(0) + '<div class="home-title"><div class="intro"><h1>Connect Academy exam simulator</h1><p class="sub">Timed practice papers with answers and explanations.</p></div></div>'
+  setView('home', nav(0, true) + '<div class="home-title"><div class="intro"><h1>Connect Academy exam simulator</h1><p class="sub">Timed practice papers with answers and explanations.</p></div></div>'
     + hero + '<div class="grid"><div class="stack">'+dir+'</div>'+side+'</div>');
   tick();
 }
