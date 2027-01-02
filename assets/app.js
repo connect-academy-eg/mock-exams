@@ -798,6 +798,49 @@ function fellowAd(pid){
 }
 
 
+function paperHist(pid){
+  return (S.hist || []).filter(x => x.p === pid).sort((a,b) => a.at - b.at);
+}
+
+function compareHTML(pid){
+  const n = pm(pid).count, h = paperHist(pid);
+  const pct = x => Math.round(x / n * 100);
+  if(h.length < 2){
+    return '<section class="card"><span class="label">Comparison</span>'
+      + '<p style="margin:10px 0 0">First attempt on this paper &middot; <b>' + pct(score(pid)) + '%</b></p>'
+      + '<p class="sub" style="margin:6px 0 0">Take it again and you will see how you move.</p></section>';
+  }
+  const now = h[h.length-1], prev = h[h.length-2];
+  const np = pct(now.score), pp = pct(prev.score), d = np - pp;
+  const when = new Date(prev.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + ', '
+    + new Date(prev.at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  const best = pct(h.reduce((m,x) => Math.max(m, x.score), 0));
+  return '<section class="card"><span class="label">Comparison</span>'
+    + '<div class="row" style="justify-content:space-between;align-items:baseline;margin-top:10px"><span>This attempt</span><b style="font-size:1.2em">' + np + '%</b></div>'
+    + '<div class="row" style="justify-content:space-between;align-items:baseline;margin-top:6px;color:var(--mut)"><span>Last attempt &middot; ' + when + '</span><b>' + pp + '%</b></div>'
+    + '<div style="height:1px;background:var(--line);margin:12px 0"></div>'
+    + '<p class="sub" style="margin:0">' + (d === 0 ? 'Same as your last attempt on this paper.' : Math.abs(d) + ' points ' + (d > 0 ? 'above' : 'below') + ' your last attempt on this paper.') + ' Your best is ' + best + '%.</p></section>';
+}
+
+function revisionHTML(pid){
+  const qs = META[pid] ? META[pid].questions : [], s = S.p[pid], map = {};
+  qs.forEach((q,i) => {
+    if(!q.t) return;
+    const b = map[q.t] || (map[q.t] = {n:0, r:0});
+    b.n++; if(s && q.a === s.a[i]) b.r++;
+  });
+  const rows = Object.keys(map).map(t => ({t: t, n: map[t].n, p: Math.round(map[t].r / map[t].n * 100)}))
+    .filter(x => x.n).sort((a,b) => a.p - b.p || a.t.localeCompare(b.t)).slice(0, 2);
+  if(!rows.length) return '';
+  const band = p => p < 50 ? 'var(--bad)' : (p < 70 ? 'var(--warn)' : 'var(--ok)');
+  const bars = rows.map(x => '<div class="row" style="justify-content:space-between;align-items:baseline;margin-top:12px"><span>' + txt(x.t) + '</span><b class="sub">' + x.p + '%</b></div>'
+    + '<div class="track" style="margin:6px 0 0"><i style="width:' + x.p + '%;background:' + band(x.p) + '"></i></div>').join('');
+  return '<section class="card"><span class="label">Recommended revision</span>'
+    + '<p style="margin:8px 0 0">Focus on ' + (rows.length > 1 ? 'these two topics' : 'this topic') + ' before your next mock exam.</p>'
+    + bars
+    + '<div class="mt">' + btn('Review these topics', 'reviewPaper(\'' + pid + '\',\'miss\',' + JSON.stringify(rows.map(x => x.t)) + ')', 'full') + '</div></section>';
+}
+
 function summary(pid){
   closePop(); cur = pid;
   const b = bankOf(pid), s = S.p[pid], n = pm(pid).count, v = score(pid);
@@ -816,7 +859,7 @@ function summary(pid){
     + '<div class="acts mt">'+btn('Review all','reviewPaper(\''+pid+'\')','primary')
     + btn('Errors & blanks','reviewPaper(\''+pid+'\',\'miss\')','',v===n)
     + btn('Flagged','reviewPaper(\''+pid+'\',\'flags\')','',flagged(pid)===0)
-    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>' + fellowAd(pid);
+    + btn('Share your result','shareResult(\''+pid+'\')','')+'</div></section>';
 
   const combined = '<section class="card"><span class="label">'+esc(grp.label)+' · Combined</span>'
     + '<h2>'+(both ? tot+' / '+totN+' · '+(tot/totN*100).toFixed(1)+'%' : 'One paper left')+'</h2>'
@@ -826,7 +869,7 @@ function summary(pid){
     + '</section>';
 
   const aside = '<aside class="stack">'+combined+btn('← Exam directory','home()')+backup()+'</aside>';
-  setView('summary', nav(0)+head+'<div class="grid"><div class="stack">'+main+accuracy([pid], t=>"reviewPaper('"+pid+"','all',"+JSON.stringify(t)+")")+'</div>'+aside+'</div>');
+  setView('summary', nav(0)+head+'<div class="grid"><div class="stack">'+main+compareHTML(pid)+revisionHTML(pid)+fellowAd(pid)+accuracy([pid], t=>"reviewPaper('"+pid+"','all',"+JSON.stringify(t)+")")+'</div>'+aside+'</div>');
 }
 
 /* ---------- review ---------- */
@@ -848,7 +891,7 @@ function refresh(at=0){
   const ids = kind==='paper' ? [cur] : finishedIn(b);
   const hit = (q, a, f) => {
     const ok = q.a === a;
-    if(topic!==-1 && topic!==q.t) return false;
+    if(topic!==-1 && !(Array.isArray(topic) ? topic.indexOf(q.t)>=0 : topic===q.t)) return false;
     return filter==='all' || filter==='wrong' && a>=0 && !ok || filter==='miss' && !ok || filter==='blank' && a<0
         || filter==='flags' && f || filter==='correct' && ok;
   };
