@@ -934,7 +934,7 @@ function historyChart(){
   return '<section class="card"><h2 class="mb">Attempt history</h2>'
     + '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:1.7em;color:var(--ok)">' + pts[n - 1] + '%</b>'
     + '<span class="sub">latest' + (n > 1 ? ' · ' + (delta >= 0 ? 'up ' : 'down ') + Math.abs(delta) + ' points since your first attempt' : ' · first attempt') + '</span></div>'
-    + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Score by attempt">'
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:140px;display:block;margin-top:8px" role="img" aria-label="Score by attempt">'
     + (area ? '<path d="' + area + '" fill="var(--soft)"/>' : '')
     + (n > 1 ? '<polyline points="' + line + '" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '')
     + dots + '</svg>'
