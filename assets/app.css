@@ -253,7 +253,7 @@ footer{color:var(--mut);font-size:.78em;padding:22px 0;border-top:1px solid var(
 .xclock{font-size:.85em;font-weight:600;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px;background:none;padding:0;border-radius:0;flex:0 0 auto}
 .xflag{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:2px 0 2px 2px;font-size:.82em;font-weight:600;color:var(--mut);min-height:32px;flex:0 0 auto}
 .xflag.on{color:var(--warn)}
-.xbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin:10px 0 0}
+.xbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:10px 0 0}
 .xbar i{display:block;height:100%;background:var(--brand2)}
 .xmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:8px 2px 2px;font-size:.78em;color:var(--mut);font-weight:600;min-height:34px;text-align:left}
 .xmeta .chev{width:14px;height:14px;opacity:.75}
@@ -285,7 +285,9 @@ dialog.navdlg{max-width:min(620px,94vw)}
 .nav5{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .nav5 button{min-height:44px;border-radius:9px;font-size:.85em;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .nav5 button.ans{background:var(--brand2);border-color:var(--brand2);color:#fff}
-.nav5 button.fl{border-color:#d8a24a;border-width:1.5px;color:var(--warn);background:var(--panel)}
+.nav5 button.fl{border-color:#d8a24a;border-width:2px}
+.nav5 button.fl:not(.ans){color:var(--warn)}
+.navgrid{max-height:52vh;overflow:auto;padding:2px;margin:0 -2px}
 .nav5 button.cur{box-shadow:0 0 0 2px var(--ink);border-color:var(--ink)}
 @media(max-width:900px){
   dialog.navdlg{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:80vh;overflow:auto}
