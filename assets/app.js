@@ -649,9 +649,10 @@ function showNav(){
   modal('<div class="inner">'
     + '<div class="navhead"><h3>Question navigator</h3><button class="navclose" onclick="closePop()">Close</button></div>'
     + '<div class="navleg"><span><i class="dot"></i>Answered</span><span><i class="ring"></i>Not answered</span><span><i class="fg">⚑</i>Flagged</span><span><i class="cursw"></i>Current</span></div>'
-    + '<div class="qgrid nav5">'+g+'</div>'
+    + '<div class="navgrid"><div class="qgrid nav5">'+g+'</div></div>'
     + '<p class="sub mt">'+ans+' answered · '+(n-ans)+' blank · '+fl+' flagged</p>'
     + '</div>', 'navdlg');
+  const dv = el('popup'); dv.setAttribute('tabindex','-1'); dv.focus();
 }
 
 function exam(){
