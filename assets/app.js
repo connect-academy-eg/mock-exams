@@ -43,7 +43,7 @@ function clock(ms){
   const t = Math.max(0, Math.ceil(ms/1000));
   return [Math.floor(t/3600), Math.floor(t/60)%60, t%60].map(zero).join(':');
 }
-function modal(html, cls){ const p = el('popup'); p.className = cls || ''; p.innerHTML = html; if(!p.open) p.showModal(); }
+function modal(html){ const p = el('popup'); p.innerHTML = html; if(!p.open) p.showModal(); }
 function closePop(){ const p = el('popup'); if(p.open) p.close(); }
 function setView(name, html, top=true){
   view = name; el('app').innerHTML = html;
@@ -631,70 +631,31 @@ function mapHTML(rev){
 
 function showMap(){ modal('<div class="inner">'+mapHTML(view==='review')+btn('Close','closePop()','full mt')+'</div>'); }
 
-const BACKSVG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
-function flagSVG(on){
-  return '<svg class="ico" viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 0h11l-1.7 4L16 12H5"/></svg>';
-}
-
-function navCell(i){
-  const s = S.p[cur], a = s.a[i], f = s.f[i];
-  let cls = a >= 0 ? 'ans' : 'blank';
-  if(f) cls += ' flag';
-  if(i === pos) cls += ' cur';
-  const label = (a >= 0 ? 'answered' : 'not answered') + (f ? ', flagged' : '') + (i === pos ? ', current' : '');
-  return '<button class="'+cls+'" aria-label="Question '+(i+1)+', '+label+'" onclick="go('+i+')">'+(i+1)+'</button>';
-}
-
-function showNav(){
-  const n = pm(cur).count, ans = answered(cur), fl = flagged(cur);
-  const cells = S.p[cur].a.map((a,i)=>navCell(i)).join('');
-  modal('<div class="inner sheet">'
-    + '<div class="sheethead"><h3>Question navigator</h3><button class="close" onclick="closePop()" aria-label="Close">×</button></div>'
-    + '<p class="sub mb">'+ans+' answered · '+(n-ans)+' blank · '+fl+' flagged</p>'
-    + '<div class="qgrid nav5">'+cells+'</div>'
-    + '<div class="legend"><span><i class="sw ans"></i>Answered</span><span><i class="sw flag"></i>Flagged</span><span><i class="sw blank"></i>Not answered</span><span><i class="sw cur"></i>Current</span></div>'
-    + '<div class="acts mt">'+btn('Next blank','seek(false)','tint mini',ans===n)+btn('Next flagged','seek(true)','tint mini',!fl)+btn('Close','closePop()','primary mini')+'</div>'
-    + '</div>', 'sheetdlg');
-}
-
 function exam(){
   if(expire()) return;
   const b = bankOf(cur), n = pm(cur).count, s = S.p[cur], qs = META[cur].questions;
-  pos = setStart(pos);
+  pos = setStart(pos);                       /* a set always opens on its first stem */
   const q = qs[pos], a = s.a[pos], span = q.emq ? (q.sn||1) : 1;
   s.at = pos; save();
-  const ans = answered(cur), on = !!s.f[pos];
-  const top = '<div class="exbar">'
-    + '<button class="iconbtn" onclick="exitExam()" aria-label="Back to the paper directory" title="Back to the directory">'+BACKSVG+'</button>'
-    + '<b class="extitle">'+esc(titleOf(cur))+'</b>'
-    + '<div class="clock" role="timer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
-    + '<button class="iconbtn flagbtn'+(on?' on':'')+'" onclick="toggleFlag()" aria-pressed="'+on+'" aria-label="'+(on?'Remove flag from this question':'Flag this question for review')+'" title="Flag for review">'+flagSVG(on)+'</button>'
-    + '</div>';
+  const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
+    + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
+    + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
   const counter = (q.emq && span > 1)
-    ? 'Questions <b>'+(pos+1)+'–'+(pos+span)+'</b> of '+n
-    : 'Question <b>'+(pos+1)+'</b> of '+n;
-  const meta = '<div class="exmeta"><div class="counter">'+counter+'</div>'
-    + '<button class="navpill" onclick="showNav()" aria-label="Open the question navigator, '+ans+' of '+n+' answered">'
-    + '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>'
-    + '<b>'+ans+'</b> / '+n+'</button></div>'
-    + '<div class="exprog">'+track(ans/n*100)+'</div>';
-  const card = '<section class="card examcard">'+meta
+    ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
+    : '<b>Question '+(pos+1)+'</b> of '+n;
+  const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
+    + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
+    + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
     + wmMark('')
     + (q.emq ? emqExam(pos) : stem(q, a, false, wmMark('mid')))
     + wmMark('low') + wmTrace()
     + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
-    + '</section>';
-  const foot = '<div class="exfoot">'
-    + btn('← Previous','go('+(pos-1)+')','',pos===0)
-    + (q.emq && span > 1
-        ? btn('Clear<span class="lbl"> answer</span>','clearSet('+pos+')','quiet', !setAnswered(pos))
-        : btn('Clear<span class="lbl"> answer</span>','choose(-1)','quiet',a<0))
-    + btn('Next '+arrow(),'go('+(pos+span)+')','primary', pos+span>=n)
-    + btn('Submit','confirmEnd()','submitbtn')
-    + '</div>';
+    + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
+    + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
+    + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
     + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
-  setView('exam', top+'<div class="grid">'+card+aside+'</div>'+foot, false);
+  setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
   tick();
 }
 
