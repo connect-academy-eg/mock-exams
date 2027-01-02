@@ -685,16 +685,26 @@ function accuracy(ids, fn){
     return {t, n, r};
   }).filter(x=>x.n).sort((a,b2)=> a.r/a.n - b2.r/b2.n);
   const band = p => p < 50 ? 'var(--bad)' : (p < 70 ? 'var(--warn)' : 'var(--ok)');
-  return '<section class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Performance by topic</h2><span class="sub">weakest first</span></div>'
-   + '<p class="sub mb">Select a topic to review its questions. Blanks count as wrong.</p>'
-   + rows.map(({t,n,r})=>{
-       const p = Math.round(r/n*100);
-       return '<button onclick="'+fn(t)+'" style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;min-height:0">'
-         + '<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-weight:600;font-size:.92em;color:var(--ink)">'+txt(t)+'</span><b style="font-variant-numeric:tabular-nums;color:'+band(p)+'">'+p+'%</b></span>'
-         + '<span style="display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 4px"><span style="display:block;height:100%;width:'+p+'%;background:'+band(p)+'"></span></span>'
-         + '<span class="sub" style="display:block;font-size:.78em">'+r+' of '+n+' correct</span>'
-         + '</button>';
-     }).join('')+'</section>';
+  const CLIN = /clinical|data|epidem|statist|endocrin|management|diagnos|therap|obstet|gynaec|surg|medicine|paediat|psych|ophthal|anatomy|physiolog|biochem|pharmac|patholog|microbio|immun|genetic|embryo|physic/i;
+  const buckets = [[], []];
+  rows.forEach(x => buckets[CLIN.test(x.t) ? 1 : 0].push(x));
+  const tile = ({t,n,r}) => {
+    const p = Math.round(r/n*100);
+    return '<button onclick="'+fn(t)+'" style="border:1px solid var(--line);border-radius:var(--r);padding:9px;background:var(--panel);display:flex;align-items:center;gap:8px;text-align:left;min-height:0">'
+      + '<span style="--v:'+p+';width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:grid;place-items:center;background:conic-gradient('+band(p)+' calc(var(--v)*1%),var(--soft) 0)">'
+      + '<span style="width:28px;height:28px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:.62em;font-weight:800;color:var(--ink)">'+p+'</span></span>'
+      + '<span style="min-width:0"><span style="display:block;font-weight:650;font-size:.8em;line-height:1.2;color:var(--ink)">'+txt(t)+'</span>'
+      + '<span class="sub" style="font-size:.7em">'+r+' of '+n+'</span></span></button>';
+  };
+  let out = '<section class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Your subjects</h2><span class="sub">'+rows.length+' topics</span></div>'
+    + '<p class="sub mb">Tap a subject to review its questions. Blanks count as wrong.</p>';
+  ['Basic sciences','Clinical and data'].forEach((head,gi) => {
+    const g = buckets[gi];
+    if(!g.length) return;
+    if(buckets[0].length && buckets[1].length) out += '<h3 style="margin:12px 0 8px">'+head+'</h3>';
+    out += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+g.map(tile).join('')+'</div>';
+  });
+  return out + '</section>';
 }
 
 /* ---------- fellowship ad on the result screen ---------- */
@@ -906,18 +916,22 @@ function progress(){
 function historyChart(){
   const hs = S.hist.slice().reverse().slice(0,20);
   const pts = hs.map(h => Math.round(h.score / (h.n || pm(h.p).count) * 100));
-  const n = pts.length, W = 320, H = 120, padX = 12, padY = 16;
+  const n = pts.length, W = 320, H = 96, padX = 12, padY = 14;
   const X = i => n === 1 ? W/2 : padX + i*(W - 2*padX)/(n - 1);
   const Y = v => H - padY - (v/100)*(H - 2*padY);
-  const line = n > 1 ? '<polyline points="' + pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ') + '" fill="none" stroke="var(--brand2)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' : '';
-  const dots = pts.map((v,i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === n-1 ? 4.5 : 2.6) + '" fill="' + (i === n-1 ? 'var(--accent)' : 'var(--brand2)') + '"/>').join('');
-  const guide = '<line x1="' + padX + '" y1="' + Y(50).toFixed(1) + '" x2="' + (W-padX) + '" y2="' + Y(50).toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 3"/>';
-  const label = '<text x="' + (n === 1 ? X(0) + 9 : X(n-1) - 4).toFixed(1) + '" y="' + (Y(pts[n-1]) - 9).toFixed(1) + '" font-size="12" font-weight="700" fill="var(--accent)" text-anchor="' + (n === 1 ? 'start' : 'end') + '">' + pts[n-1] + '%</text>';
+  const line = pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const area = n > 1 ? 'M'+X(0).toFixed(1)+','+(H-padY)+' L'+line.split(' ').join(' L')+' L'+X(n-1).toFixed(1)+','+(H-padY)+' Z' : '';
+  const dots = pts.map((v,i) => '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===n-1?4.2:2.4)+'" fill="var(--ok)"/>').join('');
+  const delta = n > 1 ? (pts[n-1] - pts[0]) : 0;
   const best = Math.max.apply(null, pts);
   return '<section class="card"><h2 class="mb">Attempt history</h2>'
-    + '<div class="sub" style="margin-bottom:6px">' + n + (n === 1 ? ' attempt' : ' attempts') + ' · best ' + best + '% · latest ' + pts[n-1] + '%</div>'
-    + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Score by attempt">' + guide + line + dots + label + '</svg>'
-    + '<div class="row" style="justify-content:space-between"><span class="sub">' + (n === 1 ? 'first attempt' : 'oldest') + '</span><span class="sub">' + (n === 1 ? '' : 'latest') + '</span></div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:1.7em;color:var(--ok)">'+pts[n-1]+'%</b>'
+    + '<span class="sub">latest'+(n>1 ? ' · '+(delta>=0?'up ':'down ')+Math.abs(delta)+' points since your first attempt' : ' · first attempt')+'</span></div>'
+    + '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Score by attempt">'
+    + (area ? '<path d="'+area+'" fill="var(--okbg)"/>' : '')
+    + (n>1 ? '<polyline points="'+line+'" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '')
+    + dots + '</svg>'
+    + '<div class="row" style="justify-content:space-between"><span class="sub">'+n+(n===1?' attempt':' attempts')+'</span><span class="sub">best '+best+'%</span></div>'
     + '</section>';
 }
 
