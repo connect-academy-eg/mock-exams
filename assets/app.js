@@ -43,7 +43,7 @@ function clock(ms){
   const t = Math.max(0, Math.ceil(ms/1000));
   return [Math.floor(t/3600), Math.floor(t/60)%60, t%60].map(zero).join(':');
 }
-function modal(html){ const p = el('popup'); p.innerHTML = html; if(!p.open) p.showModal(); }
+function modal(html, cls){ const p = el('popup'); p.className = cls || ''; p.innerHTML = html; if(!p.open) p.showModal(); }
 function closePop(){ const p = el('popup'); if(p.open) p.close(); }
 function setView(name, html, top=true){
   view = name; el('app').innerHTML = html;
@@ -550,7 +550,7 @@ function stem(q, a, review, wm){
     let cls = review ? (k===q.a ? 'right' : (k===a ? 'wrong' : '')) : (k===a ? 'picked' : '');
     const tag = review ? 'div' : 'button';
     const attrs = review ? '' : ' aria-pressed="'+(k===a)+'" onclick="choose('+k+')"';
-    return '<'+tag+' class="option '+cls+'"'+attrs+'><span class="letter">'+AB[k]+'</span><div>'+txt(opt)+'</div>'
+    return '<'+tag+' class="option '+cls+'"'+attrs+'>'+(review ? '<span class="letter">'+AB[k]+'</span>' : '<span class="rad" aria-hidden="true"></span>')+'<div>'+txt(opt)+'</div>'
       + (review && k===q.a ? '<b class="end">✓</b>' : '')+'</'+tag+'>';
   }).join('');
   return '<div class="stem">'+txt(q.q)+'</div>'+media(q)+(wm||'')+'<div class="options" role="group">'+opts+'</div>';
@@ -631,31 +631,63 @@ function mapHTML(rev){
 
 function showMap(){ modal('<div class="inner">'+mapHTML(view==='review')+btn('Close','closePop()','full mt')+'</div>'); }
 
+const BACKSVG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
+function flagSVG(on){
+  return '<svg class="ico" viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 0h11l-1.7 4L16 12H5"/></svg>';
+}
+
+function showNav(){
+  const n = pm(cur).count, s = S.p[cur], ans = answered(cur), fl = flagged(cur);
+  let g = '';
+  for(let i=0;i<n;i++){
+    let cls = s.a[i] >= 0 ? 'ans' : '';
+    if(s.f[i]) cls += ' fl';
+    if(i === pos) cls += ' cur';
+    const lab = (s.a[i] >= 0 ? 'answered' : 'not answered') + (s.f[i] ? ', flagged' : '') + (i === pos ? ', current' : '');
+    g += '<button class="'+cls+'" aria-label="Question '+(i+1)+', '+lab+'" onclick="go('+i+')">'+(i+1)+'</button>';
+  }
+  modal('<div class="inner">'
+    + '<div class="navhead"><h3>Question navigator</h3><button class="navclose" onclick="closePop()">Close</button></div>'
+    + '<div class="navleg"><span><i class="dot"></i>Answered</span><span><i class="ring"></i>Not answered</span><span><i class="fg">⚑</i>Flagged</span><span><i class="cursw"></i>Current</span></div>'
+    + '<div class="qgrid nav5">'+g+'</div>'
+    + '<p class="sub mt">'+ans+' answered · '+(n-ans)+' blank · '+fl+' flagged</p>'
+    + '</div>', 'navdlg');
+}
+
 function exam(){
   if(expire()) return;
   const b = bankOf(cur), n = pm(cur).count, s = S.p[cur], qs = META[cur].questions;
-  pos = setStart(pos);                       /* a set always opens on its first stem */
+  pos = setStart(pos);
   const q = qs[pos], a = s.a[pos], span = q.emq ? (q.sn||1) : 1;
   s.at = pos; save();
-  const top = '<div class="callout"><div class="row">'+btn('← Directory','exitExam()','quiet')+'<b class="hidephone">'+esc(titleOf(cur))+'</b></div>'
-    + '<div class="acts"><div class="clock"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></div>'
-    + btn('Map','showMap()','')+btn('Submit','confirmEnd()','primary')+'</div></div>';
-  const counter = (q.emq && span > 1)
-    ? '<b>Questions '+(pos+1)+'–'+(pos+span)+'</b> of '+n
-    : '<b>Question '+(pos+1)+'</b> of '+n;
-  const card = '<section class="card"><div class="row" style="justify-content:space-between"><div class="counter">'+counter+'</div>'
-    + btn((s.f[pos]?'★ Flagged':'☆ Flag'),'toggleFlag()', s.f[pos]?'flag mini':'mini')+'</div>'
-    + '<div class="mt">'+track(answered(cur)/n*100)+'</div>'
+  const ans = answered(cur), pct = Math.round(ans / n * 100), on = !!s.f[pos];
+  const lab = (q.emq && span > 1) ? 'Questions '+(pos+1)+'–'+(pos+span) : 'Question '+(pos+1);
+  const top = '<div class="exbar">'
+    + '<button class="xback" onclick="exitExam()" aria-label="Back to the paper directory" title="Back to the directory">'+BACKSVG+'</button>'
+    + '<b class="xtitle">'+esc(titleOf(cur))+'</b>'
+    + '<span class="clock xclock" role="timer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="timer"></span></span>'
+    + '<button class="xflag'+(on?' on':'')+'" onclick="toggleFlag()" aria-pressed="'+on+'" aria-label="'+(on?'Remove flag from this question':'Flag this question for review')+'">'+flagSVG(on)+'<span>Flag</span></button>'
+    + '</div>'
+    + '<div class="xbar"><i style="width:'+pct+'%"></i></div>'
+    + '<button class="xmeta" onclick="showNav()" aria-label="Open the question navigator, '+ans+' of '+n+' answered">'
+    + '<span>'+lab+' of '+n+'</span>'
+    + '<span>'+pct+'% complete <svg class="ico chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>'
+    + '</button>';
+  const card = '<section class="card xcard">'
     + wmMark('')
     + (q.emq ? emqExam(pos) : stem(q, a, false, wmMark('mid')))
     + wmMark('low') + wmTrace()
     + '<div class="reportline">'+btn('⚠ بلّغ عن مشكلة في السؤال · Report a problem','reportOpen()','reportbtn')+'</div>'
-    + '<div class="navfoot">'+btn('← Previous','go('+(pos-1)+')','',pos===0)
-    + (q.emq && span > 1 ? btn('Clear set','clearSet('+pos+')','quiet', !setAnswered(pos)) : btn('Clear answer','choose(-1)','quiet',a<0))
-    + (pos+span<n ? btn('Next '+arrow(),'go('+(pos+span)+')','primary') : btn('Finish','confirmEnd()','primary'))+'</div></section>';
+    + '</section>';
+  const foot = '<div class="xfoot">'
+    + btn('← Previous','go('+(pos-1)+')','xprev',pos===0)
+    + (q.emq && span > 1 ? btn('Clear','clearSet('+pos+')','xclear', !setAnswered(pos)) : btn('Clear','choose(-1)','xclear',a<0))
+    + btn('Next '+arrow(),'go('+(pos+span)+')','xnext', pos+span>=n)
+    + btn('Submit','confirmEnd()','xsub')
+    + '</div>';
   const aside = '<aside class="stack exammap"><section class="card">'+mapHTML(false)+'</section>'
     + '<p class="sub">A–E to answer · ← → to move · F to flag<br>'+durOf(cur)+' minute paper · the timer keeps running if you leave.</p></aside>';
-  setView('exam', top+'<div class="grid">'+card+aside+'</div>', false);
+  setView('exam', top+'<div class="grid">'+card+aside+'</div>'+foot, false);
   tick();
 }
 
