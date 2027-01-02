@@ -330,19 +330,16 @@ function changeSpecialty(){
 }
 
 function guide(){
-  const b = BANK(S.bank);
-  const diff = b.stats && b.stats.easy ? row('Easy', b.stats.easy)+row('Moderate', b.stats.moderate)+row('Hard', b.stats.hard) : '';
+  const b = BANK(S.bank), pid0 = paperIds(b)[0], n = pm(pid0).count, d = durOf(pid0);
+  const half = Math.round(n / 2);
   modal('<div class="inner"><h2>Exam guide</h2>'
-   + (b.id==='mrcog2'
-       ? '<p>Each paper is '+pm(paperIds(b)[0]).count+' questions in '+durOf(paperIds(b)[0])+' minutes: Section A is 50 single-best-answer questions with five options, Section B is 50 extended-matching questions arranged in sets. A set shows one shared option list and one to three stems; you pick one option for every stem. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>'
-       : '<p>Each paper is '+pm(paperIds(b)[0]).count+' single-best-answer questions with five options, in '+durOf(paperIds(b)[0])+' minutes. Every correct answer earns one mark; incorrect and unanswered questions score zero.</p>')
-   + '<p>The timer keeps running if you leave a paper, and the paper submits itself when time runs out. Answers and explanations appear after submission.</p>'
-   + (b.id==='mrcog2'
-       ? '<p>In Section A use <b>A–E</b> to answer; in Section B tap a letter under each stem. <b>← →</b> moves between questions and sets, and <b>F</b> flags one.</p>'
-       : '<p>Use <b>A–E</b> to answer, <b>← →</b> to move between questions, and <b>F</b> to flag one.</p>')
-   + '<h3 class="mb">Inside each paper</h3>'+(b.stats? row('Syllabus topics', b.stats.topics):'')+diff
-   + '<p class="sub" style="margin-top:14px">Practice material for revision. Topic labels and difficulty levels are study aids. There is no fixed pass mark here, and this simulator is not affiliated with the RCOG or the RCPCH.</p>'
-   + btn('Close','closePop()','primary full')+'</div>');
+   + (b.id === 'mrcog2'
+       ? '<p>This paper has ' + n + ' questions and ' + d + ' minutes, in two sections. Section A is ' + half + ' single-best-answer questions with five options each. Section B is ' + (n - half) + ' extended-matching questions, grouped in sets: each set gives one list of options and one to three stems to answer from it.</p>'
+       : '<p>This paper has ' + n + ' questions and ' + d + ' minutes. Each question is a single best answer with five options.</p>')
+   + '<p>One mark for a correct answer. A wrong answer or a blank scores nothing.</p>'
+   + '<p>The clock does not stop if you leave the page, and the paper submits itself when the time is up. Your answers and the explanations appear after that.</p>'
+   + '<p class="sub" style="margin-top:14px">This is practice material for revision. Topic labels and difficulty levels are study aids only. There is no fixed pass mark, and this simulator is not affiliated with the RCOG or the RCPCH.</p>'
+   + btn('Close','closePop()','primary full') + '</div>');
 }
 
 /* ---------- registration gate ---------- */
@@ -829,8 +826,8 @@ function revisionHTML(pid){
     const b = map[q.t] || (map[q.t] = {n:0, r:0});
     b.n++; if(s && q.a === s.a[i]) b.r++;
   });
-  const rows = Object.keys(map).map(t => ({t: t, n: map[t].n, miss: map[t].n - map[t].r, p: Math.round(map[t].r / map[t].n * 100)}))
-    .filter(x => x.n).sort((a,b) => a.p - b.p || b.miss - a.miss || a.t.localeCompare(b.t)).slice(0, 2);
+  const rows = Object.keys(map).map(t => ({t: t, n: map[t].n, p: Math.round(map[t].r / map[t].n * 100)}))
+    .filter(x => x.n).sort((a,b) => a.p - b.p || a.t.localeCompare(b.t)).slice(0, 2);
   if(!rows.length) return '';
   const band = p => p < 50 ? 'var(--bad)' : (p < 70 ? 'var(--warn)' : 'var(--ok)');
   const bars = rows.map(x => '<div class="row" style="justify-content:space-between;align-items:baseline;margin-top:12px"><span>' + txt(x.t) + '</span><b class="sub">' + x.p + '%</b></div>'
@@ -885,11 +882,6 @@ function logView(k, t=-1){
   topic = t;
   if(!ids.length) return setView('review', nav(k)+'<section class="card"><h3>Nothing submitted yet</h3><p class="sub mt">Submit a paper and its answers appear here.</p>'+btn('Choose a paper','home()','mt')+'</section>');
   loadAll(ids).then(()=>refresh());
-}
-function setTopic(v){
-  if(v === '__multi'){ refresh(); return; }
-  topic = (v === '-1') ? -1 : v;
-  refresh();
 }
 function refresh(at=0){
   const b = BANK(S.bank);
@@ -952,7 +944,7 @@ function drawReview(reset=true){
   (local ? [cur] : finishedIn(b)).forEach(pid => (META[pid]?META[pid].topics:[]).forEach(t=>{ if(!allTopics.includes(t)) allTopics.push(t); }));
   top += '<div class="reviewfilter">'
     + (tab===3 ? '' : '<select aria-label="Filter" onchange="filter=this.value;refresh()">'+Object.entries(fopts).map(([k,t])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')
-    + '<select aria-label="Topic" onchange="setTopic(this.value)">'+(Array.isArray(topic)?'<option value="__multi" selected>'+esc(topic.join(' + '))+'</option>':'')+'<option value="-1">All topics</option>'+allTopics.map(t=>'<option value="'+esc(t)+'" '+(topic===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+    + '<select aria-label="Topic" onchange="topic=this.value;refresh()"><option value="-1">All topics</option>'+allTopics.map(t=>'<option value="'+esc(t)+'" '+(topic===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
     + '<small class="sub">'+(list.length ? (cursor+1)+' of ' : '')+list.length+' questions</small></div>';
 
   if(!list.length){
