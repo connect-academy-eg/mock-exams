@@ -923,7 +923,7 @@ function progress(){
 function historyChart(){
   const hs = S.hist.slice().reverse().slice(0, 20);
   const pts = hs.map(h => Math.round(h.score / (h.n || pm(h.p).count) * 100));
-  const n = pts.length, W = 320, H = 96, padX = 12, padY = 14;
+  const n = pts.length, W = 320, H = n > 1 ? 96 : 54, padX = 12, padY = 14;
   const X = i => n === 1 ? W / 2 : padX + i * (W - 2 * padX) / (n - 1);
   const Y = v => H - padY - (v / 100) * (H - 2 * padY);
   const line = pts.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
@@ -934,7 +934,7 @@ function historyChart(){
   return '<section class="card"><h2 class="mb">Attempt history</h2>'
     + '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:1.7em;color:var(--ok)">' + pts[n - 1] + '%</b>'
     + '<span class="sub">latest' + (n > 1 ? ' · ' + (delta >= 0 ? 'up ' : 'down ') + Math.abs(delta) + ' points since your first attempt' : ' · first attempt') + '</span></div>'
-    + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:140px;display:block;margin-top:8px" role="img" aria-label="Score by attempt">'
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Score by attempt">'
     + (area ? '<path d="' + area + '" fill="var(--soft)"/>' : '')
     + (n > 1 ? '<polyline points="' + line + '" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '')
     + dots + '</svg>'
